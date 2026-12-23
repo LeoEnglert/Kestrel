@@ -1,0 +1,459 @@
+# Kestrel in German (KST-56): "English<TAB>Deutsch" per line; \n = line break.
+# Windows 2000's German words where it had them. & marks the underlined letter.
+# --- desktop, Start menu, dialogs (the runtime) ---
+Start	Start
+&Programs	&Programme
+&Documents	&Dokumente
+&Settings	&Einstellungen
+S&earch	&Suchen
+&Help	&Hilfe
+&Run...	&Ausführen...
+(No program found)	(Kein Programm gefunden)
+&Log Off...	&Abmelden...
+Sh&ut Down...	&Beenden...
+Shut Down Kestrel	Kestrel beenden
+Do you want to shut down the computer?	Möchten Sie den Computer herunterfahren?
+OK	OK
+Cancel	Abbrechen
+Yes	Ja
+No	Nein
+Allow	Zulassen
+Deny	Verweigern
+Up	Auf
+Open	Öffnen
+Save	Speichern
+Save As	Speichern unter
+Look in:	Suchen in:
+Folder:	Ordner:
+File name:	Dateiname:
+Folder name:	Ordnername:
+Files of type:	Dateityp:
+All files (*.*)	Alle Dateien (*.*)
+(empty)	(leer)
+Permission	Berechtigung
+# --- Start menu entries (config/startmenu) ---
+Explorer	Explorer
+Kestrel Shell	Kestrel-Shell
+Notes	Editor
+Kestrel IDE	Kestrel-IDE
+Web Browser	Webbrowser
+Calculator	Rechner
+Paint	Paint
+Image Viewer	Bildanzeige
+3D Cube (GPU)	3D-Würfel (GPU)
+Task Manager	Task-Manager
+Event Viewer	Ereignisanzeige
+Settings	Einstellungen
+Welcome	Willkommen
+My Documents	Eigene Dateien
+Desktop	Desktop
+My Computer	Arbeitsplatz
+Control Panel	Systemsteuerung
+Display	Anzeige
+Network	Netzwerk
+Users	Benutzer
+Date and Time	Datum und Uhrzeit
+Keyboard	Tastatur
+Permissions	Berechtigungen
+For Files or Folders...	Nach Dateien oder Ordnern...
+On the Internet...	Im Internet...
+Help	Hilfe
+Run	Ausführen
+# --- menus (every program) ---
+&File	&Datei
+&Edit	&Bearbeiten
+&View	&Ansicht
+&Go	&Wechseln zu
+&Action	&Vorgang
+&Build	&Erstellen
+&Code	&Code
+&Insert	&Einfügen
+&Tools	E&xtras
+&New	&Neu
+&New File...	&Neue Datei...
+&New Text File	&Neue Textdatei
+New &Folder	&Neuer Ordner
+New Fol&der...	Neuer &Ordner...
+New Folder	Neuer Ordner
+New Text File	Neue Textdatei
+&Open	Ö&ffnen
+&Open...	Ö&ffnen...
+&Open File...	Datei ö&ffnen...
+Open &Project...	&Projekt öffnen...
+&Close Project	Projekt s&chließen
+Open &Terminal here	&Eingabeaufforderung hier
+Open as &IDE project	Als &IDE-Projekt öffnen
+&Save	&Speichern
+Save &As...	Speichern &unter...
+Save A&ll	&Alle speichern
+C&lose File	Datei s&chließen
+&Close	S&chließen
+Close	Schließen
+E&xit	&Beenden
+E&xit Task Manager	Task-Manager &beenden
+&Undo	&Rückgängig
+Cu&t	&Ausschneiden
+&Copy	&Kopieren
+&Paste	&Einfügen
+De&lete	&Löschen
+&Delete	&Löschen
+Select &All	Alles &markieren
+&Rename	&Umbenennen
+P&roperties	&Eigenschaften
+&Properties	&Eigenschaften
+&Refresh	A&ktualisieren
+&Refresh Now	&Jetzt aktualisieren
+&Back	&Zurück
+&Up one level	&Übergeordneter Ordner
+&Home	&Eigener Ordner
+&Projects	&Projekte
+&Computer	&Arbeitsplatz
+&Go to Line...	&Gehe zu Zeile...
+&Library Reference	&Bibliotheksreferenz
+&Delete File...	Datei &löschen...
+&Rename File...	Datei &umbenennen...
+New &Console Project...	Neues &Konsolenprojekt...
+New &Window Project...	Neues &Fensterprojekt...
+Example: &hello.c	Beispiel: &hello.c
+Example: &greeter.c	Beispiel: &greeter.c
+Example: p&aint.c	Beispiel: p&aint.c
+&Run	&Ausführen
+&Stop	&Stopp
+&End Process	&Prozess beenden
+Update Speed: &High (half a second)	Aktualisierungsgeschwindigkeit: &Hoch (eine halbe Sekunde)
+Update Speed: &Normal (a second)	Aktualisierungsgeschwindigkeit: &Normal (eine Sekunde)
+Update Speed: &Low (four seconds)	Aktualisierungsgeschwindigkeit: &Niedrig (vier Sekunden)
+&All Events	&Alle Ereignisse
+&Failures Only	Nur &Fehlschläge
+&About Explorer	&Info über Explorer
+&About Notes	&Info über Editor
+&About Kestrel IDE	&Info über Kestrel-IDE
+&About Task Manager	&Info über Task-Manager
+&About Event Viewer	&Info über Ereignisanzeige
+About Calculator	Info über Rechner
+About Event Viewer	Info über Ereignisanzeige
+About Image Viewer	Info über Bildanzeige
+About Notes	Info über Editor
+About Paint	Info über Paint
+About Task Manager	Info über Task-Manager
+# --- buttons and labels ---
+&Apply	&Übernehmen
+&Browse...	&Durchsuchen...
+Browse	Durchsuchen
+&Change	Ä&ndern
+&Default	&Standard
+&Remove	&Entfernen
+A&dd...	&Hinzufügen...
+&Add New Program...	&Neues Programm hinzufügen...
+&Back to default	&Standard wiederherstellen
+&Take all away	&Alle entziehen
+&Connect...	&Verbinden...
+Connect	Verbinden
+&Forget	&Vergessen
+&Look again	&Erneut suchen
+Search &Now	&Starten
+Set &Password...	&Kennwort festlegen...
+Pre&view	&Vorschau
+Go	Wechseln
+Name:	Name:
+Type:	Typ:
+Location:	Ort:
+Size:	Größe:
+Modified:	Geändert:
+Attributes	Attribute
+Properties	Eigenschaften
+Rename	Umbenennen
+New name:	Neuer Name:
+Go to Line	Gehe zu Zeile
+Line number:	Zeilennummer:
+Ready	Bereit
+Search	Suchen
+Search Results	Suchergebnisse
+Search for files or folders &named:	Nach Dateien oder Ordnern &suchen, deren Name:
+Containing &text:	&Enthaltener Text:
+&Look in:	&Suchen in:
+Type what to look for and press Search Now.	Geben Sie ein, wonach gesucht werden soll, und klicken Sie auf "Starten".
+Show this window at &startup	Dieses Fenster beim &Start anzeigen
+&User name:	&Benutzername:
+&Password:	&Kennwort:
+&Confirm:	&Bestätigen:
+&Full name:	&Vollständiger Name:
+&Administrator	&Administrator
+Admi&n	Admi&nistrator
+Password	Kennwort
+Password &now:	&Aktuelles Kennwort:
+Log On to Kestrel	Anmelden bei Kestrel
+Type a user name.	Geben Sie einen Benutzernamen ein.
+Choose a user in the list first.	Wählen Sie zuerst einen Benutzer in der Liste aus.
+Change the chosen user's password.	Ändert das Kennwort des ausgewählten Benutzers.
+The password was changed.	Das Kennwort wurde geändert.
+The password you typed now is not right.	Das eingegebene aktuelle Kennwort ist falsch.
+The passwords you typed do not match.	Die eingegebenen Kennwörter stimmen nicht überein.
+Users &must enter a user name and password to use this computer	Benutzer &müssen für den Computer Benutzernamen und Kennwort eingeben
+The people who use this computer. Administrators may\ninstall programs, change permissions and manage users.	Die Personen, die diesen Computer verwenden. Administratoren können\nProgramme installieren, Berechtigungen ändern und Benutzer verwalten.
+Users and Passwords	Benutzer und Kennwörter
+# --- Control Panel parts ---
+Display Properties	Eigenschaften von Anzeige
+System Properties	Systemeigenschaften
+Add/Remove Programs	Software
+Keyboard layout (for every user)	Tastaturlayout (für alle Benutzer)
+&German (Germany) - QWERTZ	&Deutsch (Deutschland) - QWERTZ
+&English (United States) - QWERTY	&Englisch (USA) - QWERTY
+Character repeat	Zeichenwiederholung
+Repeat &delay:	&Verzögerung:
+Repeat &rate:	&Wiederholrate:
+Long	Lang
+Short	Kurz
+Slow	Langsam
+Fast	Schnell
+Speed	Geschwindigkeit
+Click here and hold down a key to &test the repeat rate:	Klicken Sie hier, und halten Sie eine Taste gedrückt, um die Wiederholrate zu &testen:
+Button configuration	Tastenkonfiguration
+&Switch primary and secondary buttons (left-handed)	Primäre und sekundäre Taste &umschalten (Linkshänder)
+Double-click speed	Doppelklickgeschwindigkeit
+Double-click the folder to test your setting.\nIf it does not open, use a slower setting.	Doppelklicken Sie auf den Ordner, um die Einstellung zu testen.\nWenn er sich nicht öffnet, wählen Sie eine langsamere Einstellung.
+Adjust how fast your &pointer moves:	&Zeigergeschwindigkeit anpassen:
+&Accelerate: fast movements go further	&Beschleunigen: schnelle Bewegungen gehen weiter
+Screen Saver	Bildschirmschoner
+&Wait:	&Wartezeit:
+1 minute	1 Minute
+5 minutes	5 Minuten
+10 minutes	10 Minuten
+15 minutes	15 Minuten
+30 minutes	30 Minuten
+60 minutes	60 Minuten
+&Scheme:	&Schema:
+Select a background colour:	Wählen Sie eine Hintergrundfarbe:
+Size of text, windows and icons	Größe von Text, Fenstern und Symbolen
+Kestrel must start again to use the new size.	Kestrel muss neu gestartet werden, um die neue Größe zu verwenden.
+Your locale (location): it sets how numbers, times\nand dates are shown, here and in the taskbar.	Ihr Gebietsschema (Standort): Es legt fest, wie Zahlen, Uhrzeiten\nund Datumsangaben hier und in der Taskleiste angezeigt werden.
+&Time format:	&Uhrzeitformat:
+Short &date format:	&Kurzes Datumsformat:
+&Decimal symbol:	&Dezimaltrennzeichen:
+Digit &grouping symbol:	Symbol für &Zifferngruppierung:
+, (comma)	, (Komma)
+. (point)	. (Punkt)
+(space)	(Leerzeichen)
+&Date:	&Datum:
+&Time:	&Uhrzeit:
+Now	Jetzt
+Choose your &time zone:	Wählen Sie Ihre &Zeitzone:
+Computer &name:	Computer&name:
+Kestrel uses this name for the computer on the network.	Kestrel verwendet diesen Namen für den Computer im Netzwerk.
+The computer is now called that.	Der Computer heißt jetzt so.
+A computer name has letters, digits and - (up to 63).	Ein Computername besteht aus Buchstaben, Ziffern und - (höchstens 63).
+Device Manager: the hardware Kestrel found.	Geräte-Manager: die Hardware, die Kestrel gefunden hat.
+Connection	Verbindung
+Wi-Fi	WLAN
+&Networks in range:	&Netzwerke in Reichweite:
+Kestrel remembers the networks you join and joins them again by itself.	Kestrel merkt sich die Netzwerke, mit denen Sie sich verbinden, und verbindet sich wieder selbst.
+A Wi-Fi password has 8 to 63 characters.	Ein WLAN-Kennwort hat 8 bis 63 Zeichen.
+This network uses WEP, an old encryption that can be broken in minutes.\nKestrel does not join it.	Dieses Netzwerk verwendet WEP, eine alte Verschlüsselung, die in Minuten geknackt werden kann.\nKestrel verbindet sich nicht damit.
+Only an administrator can install and remove programs.	Nur ein Administrator kann Programme installieren und entfernen.
+This program is part of Kestrel and cannot be removed.	Dieses Programm gehört zu Kestrel und kann nicht entfernt werden.
+What each program may do. Kestrel checks every program\nbefore it runs and holds it to these permissions.	Was jedes Programm darf. Kestrel prüft jedes Programm,\nbevor es läuft, und hält es an diese Berechtigungen.
+Choose a program first.	Wählen Sie zuerst ein Programm aus.
+Choose a program to see what it may do.	Wählen Sie ein Programm aus, um zu sehen, was es darf.
+Programs	Programme
+Program	Programm
+General	Allgemein
+Security	Sicherheit
+This program may:	Dieses Programm darf:
+Open &windows	&Fenster öffnen
+&Read all files	Alle Dateien &lesen
+&Change your files	&Ihre Dateien ändern
+Change &all files	&Alle Dateien ändern
+Use the &network	Das &Netzwerk verwenden
+&Start other programs	Andere Programme &starten
+Read the &clock	Die &Uhr lesen
+Write to the system &log	In das System&protokoll schreiben
+See and &end other programs	Andere Programme sehen und &beenden
+Read the system and security &logs	System- und Sicherheits&protokoll lesen
+Change &keyboard, time and screen	&Tastatur, Uhrzeit und Bildschirm ändern
+&Install programs	Programme &installieren
+Manage &users	&Benutzer verwalten
+Change &permissions	&Berechtigungen ändern
+Kestrel's default.	Standard von Kestrel.
+Changed from Kestrel's default.	Gegenüber dem Standard von Kestrel geändert.
+Only an administrator can change these.	Nur ein Administrator kann diese ändern.
+Kestrel program (verified before it runs)	Kestrel-Programm (vor dem Start geprüft)
+# --- Task Manager ---
+Kestrel Task Manager	Kestrel Task-Manager
+Processes	Prozesse
+Performance	Systemleistung
+Image Name	Name
+CPU Usage	CPU-Nutzung
+CPU Usage History	Verlauf der CPU-Nutzung
+MEM Usage	Speichernutzung
+Memory Usage History	Verlauf der Speichernutzung
+Network History	Netzwerkverlauf
+Totals	Insgesamt
+Memory and Network	Speicher und Netzwerk
+Programs\nOpen files\nProcessors\nUp Time	Programme\nOffene Dateien\nProzessoren\nLaufzeit
+Memory total\nAvailable\nReceived\nSent	Speicher gesamt\nVerfügbar\nEmpfangen\nGesendet
+Kestrel Task Manager\n\nThe programs that run, what they use, and how busy the computer is.	Kestrel Task-Manager\n\nDie laufenden Programme, was sie verwenden und wie ausgelastet der Computer ist.
+# --- Event Viewer ---
+Security Log	Sicherheitsprotokoll
+Event Properties	Ereigniseigenschaften
+Program Permissions	Programmberechtigungen
+Type	Typ
+Date	Datum
+Time	Uhrzeit
+Category	Kategorie
+Description	Beschreibung
+May	Darf
+Set by	Festgelegt von
+Kestrel Event Viewer\n\nThe security log (/system/logs/security.log) and what each program may do.	Kestrel Ereignisanzeige\n\nDas Sicherheitsprotokoll (/system/logs/security.log) und was jedes Programm darf.
+# --- Notes, Paint, Image Viewer, Calculator, IDE, Run, Explorer ---
+Untitled - Notes	Unbenannt - Editor
+Do you want to save your changes?	Möchten Sie die Änderungen speichern?
+Notes - the Kestrel text editor.\nVersion 0.3\n\n	Editor - der Texteditor von Kestrel.\nVersion 0.3\n\n
+untitled - Paint	Unbenannt - Paint
+Open Picture	Bild öffnen
+Paint cannot read this file.	Paint kann diese Datei nicht lesen.
+The picture could not be saved there.	Das Bild konnte dort nicht gespeichert werden.
+Please type a size such as 800 x 600 (at most 8192 x 8192).	Geben Sie eine Größe wie 800 x 600 ein (höchstens 8192 x 8192).
+Kestrel Paint\n\nPictures are read and written with stb_image (public domain).	Kestrel Paint\n\nBilder werden mit stb_image (gemeinfrei) gelesen und geschrieben.
+Kestrel Image Viewer\n\nPictures are decoded with stb_image (public domain).	Kestrel Bildanzeige\n\nBilder werden mit stb_image (gemeinfrei) dekodiert.
+Kestrel Calculator\n\nType with the keyboard or click the buttons.	Kestrel Rechner\n\nTippen Sie mit der Tastatur oder klicken Sie auf die Tasten.
+Backspace	Rücktaste
+Files	Dateien
+Open files	Geöffnete Dateien
+Open in IDE	In IDE öffnen
+Output (double-click a message to go to its line):	Ausgabe (Doppelklick auf eine Meldung springt zu ihrer Zeile):
+Open Project (choose its folder)	Projekt öffnen (Ordner wählen)
+Library Reference - Kestrel IDE	Bibliotheksreferenz - Kestrel-IDE
+Toolbox: pick one, click into the form	Toolbox: eines wählen, in das Formular klicken
+Select a file in the list on the left first.	Wählen Sie zuerst links eine Datei aus.
+Type the name of a program, folder, document, or\nweb address, and Kestrel will open it for you.	Geben Sie den Namen eines Programms, Ordners, Dokuments oder\neiner Internetadresse ein, und Kestrel öffnet es für Sie.
+&Open:	Ö&ffnen:
+A name cannot be empty or contain '/'.	Ein Name darf nicht leer sein und kein '/' enthalten.
+A name cannot contain '/'.	Ein Name darf kein '/' enthalten.
+There is already a file with that name.	Es gibt bereits eine Datei mit diesem Namen.
+There is already something with that name.	Es gibt bereits etwas mit diesem Namen.
+Welcome to Kestrel	Willkommen bei Kestrel
+Kestrel Help	Kestrel-Hilfe
+Regional Options	Ländereinstellungen
+Time	Uhrzeit
+Numbers	Zahlen
+&Language of menus and dialogs:	&Sprache für Menüs und Dialoge:
+Programs started from now on use it; open ones keep\ntheir words until they start again.	Programme, die ab jetzt gestartet werden, verwenden sie; geöffnete\nbehalten ihre Wörter bis zum nächsten Start.
+Date & Time	Datum und Uhrzeit
+Time Zone	Zeitzone
+Date/Time Properties	Eigenschaften von Datum/Uhrzeit
+Keyboard Properties	Eigenschaften von Tastatur
+Mouse Properties	Eigenschaften von Maus
+Input Locales	Eingabegebietsschema
+Computer Name	Computername
+Hardware	Hardware
+Appearance	Darstellung
+Background	Hintergrund
+Mouse	Maus
+# --- canvas text (ui_tr) ---
+Home	Eigener Ordner
+Documents	Dokumente
+Projects	Projekte
+Computer (/)	Arbeitsplatz (/)
+System	System
+Name	Name
+Size	Größe
+Modified	Geändert
+of	von
+item	Objekt
+items	Objekte
+item selected	Objekt ausgewählt
+items selected	Objekte ausgewählt
+File folder	Dateiordner
+C source	C-Quelltext
+C header	C-Header
+Text document	Textdokument
+Window form	Fensterformular
+Picture	Bild
+Log file	Protokolldatei
+File	Datei
+# --- Feedback (KST-49) ---
+Send Feedback	Feedback senden
+What is it?	Worum geht es?
+&Bug: something does not work right	&Fehler: etwas funktioniert nicht richtig
+&Missing: I need something Kestrel lacks	Fehlt &mir: ich brauche etwas, das Kestrel nicht hat
+&Idea: it could be better	&Idee: es könnte besser sein
+How much does it &bother you?	Wie sehr &stört es Sie?
+A little\nIt gets in the way\nI cannot work	Stört etwas\nBehindert mich\nKann nicht arbeiten
+&Describe it (what you did, what happened):	&Beschreibung (was Sie getan haben, was passiert ist):
+Screenshot (drag on it to cut or blur a part):	Bildschirmfoto (ziehen, um einen Teil auszuschneiden oder zu verwischen):
+&Crop	&Zuschneiden
+B&lur (hide)	&Verwischen (verbergen)
+&Reset	&Zurücksetzen
+Send the &screenshot	&Bildschirmfoto mitsenden
+Send the last &log lines and the computer's facts	Letzte &Protokollzeilen und Computerdaten mitsenden
+Window:	Fenster:
+Nothing leaves the computer: the report goes to your outbox.	Nichts verlässt den Computer: der Bericht kommt in Ihren Postausgang.
+&Save Report	Bericht &speichern
+&About Feedback	&Info über Feedback
+About Feedback	Info über Feedback
+No screenshot	Kein Bildschirmfoto
+Please describe it in a few words first.	Bitte beschreiben Sie es zuerst in ein paar Worten.
+The report could not be saved.	Der Bericht konnte nicht gespeichert werden.
+Thank you. The report is in your outbox:	Danke. Der Bericht liegt in Ihrem Postausgang:
+Kestrel Feedback\n\nCtrl+Alt+F, from anywhere: what is wrong, missing or could be better.	Kestrel Feedback\n\nStrg+Alt+F, von überall: was falsch ist, fehlt oder besser sein könnte.
+&My Reports...	&Meine Berichte...
+My Reports	Meine Berichte
+Report	Bericht
+What	Art
+Status	Status
+Bug	Fehler
+Missing	Fehlt mir
+Idea	Idee
+fixed:	behoben:
+on the board:	auf der Liste:
+not read yet	noch nicht gelesen
+Reports are read when the developers collect them (tools/feedback/triage.py).	Berichte werden gelesen, wenn die Entwickler sie abholen (tools/feedback/triage.py).
+You have not saved a report yet.	Sie haben noch keinen Bericht gespeichert.
+Font size: text, windows and icons	Schriftgrad: Text, Fenster und Symbole
+A&utomatic (as big as a 1280 x 720 screen)	A&utomatisch (so groß wie ein 1280 x 720-Bildschirm)
+&100%  Small Fonts	&100%  Kleine Schriftarten
+12&5%  Large Fonts	12&5%  Große Schriftarten
+15&0%  Extra Large Fonts	15&0%  Sehr große Schriftarten
+17&5%  Huge Fonts	17&5%  Riesige Schriftarten
+&200%  (every pixel 2 x 2)	&200%  (jedes Pixel 2 x 2)
+&300%  (every pixel 3 x 3)	&300%  (jedes Pixel 3 x 3)
+# --- Power Options (KST-236) ---
+Power Options	Energieoptionen
+Power Options Properties	Eigenschaften von Energieoptionen
+Power Schemes	Energieschemas
+Power Meter	Stromanzeige
+History	Verlauf
+When the screen turns off; the battery, its health and history.	Wann der Bildschirm ausgeht; der Akku, sein Zustand und Verlauf.
+Choose the power scheme with the settings best for this\ncomputer. Changing the settings below changes the scheme.	Wählen Sie das Energieschema mit den passenden Einstellungen\nfür diesen Computer. Ändern Sie unten etwas, ändert sich das Schema.
+Settings for this power scheme	Einstellungen für dieses Energieschema
+Turn off monitor:\n  when plugged in	Monitor ausschalten:\n  am Netz
+Turn off monitor:\n  running on batteries	Monitor ausschalten:\n  im Akkubetrieb
+Turn off &monitor:	&Monitor ausschalten:
+This computer has no battery: it runs on mains power.\nThe screen turns dark after the time above without\nkeyboard or mouse.	Dieser Computer hat keinen Akku: er läuft am Stromnetz.\nDer Bildschirm wird nach der Zeit oben ohne Tastatur\noder Maus dunkel.
+Home/Office Desk	Desktop/Büro
+Portable/Laptop	Tragbar/Laptop
+Presentation	Präsentation
+Always On	Dauerbetrieb
+Max Battery	Minimale Batteriebelastung
+(your own)	(eigenes)
+After 1 min	Nach 1 Min.
+After 2 mins	Nach 2 Min.
+After 3 mins	Nach 3 Min.
+After 5 mins	Nach 5 Min.
+After 10 mins	Nach 10 Min.
+After 15 mins	Nach 15 Min.
+After 20 mins	Nach 20 Min.
+After 25 mins	Nach 25 Min.
+After 30 mins	Nach 30 Min.
+After 45 mins	Nach 45 Min.
+After 1 hour	Nach 1 Std.
+After 2 hours	Nach 2 Std.
+After 3 hours	Nach 3 Std.
+After 4 hours	Nach 4 Std.
+After 5 hours	Nach 5 Std.
+Never	Nie
+&Show:	&Zeigen:
+Last 6 hours	Letzte 6 Stunden
+Last 24 hours	Letzte 24 Stunden
+Last 7 days	Letzte 7 Tage
+Last 30 days	Letzte 30 Tage

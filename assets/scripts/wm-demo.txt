@@ -1,0 +1,45 @@
+# Kestrel WM demo script (for 1024x768 headless screenshots):
+#   build/kestrel --headless --script assets/scripts/wm-demo.txt --shot-dir DIR
+# Key names are physical (US-position) scancode names; the German layout maps
+# them, e.g. "y" -> z, "leftbrace" -> ü, "minus" -> ß, "altgr q" -> @.
+clock 14:05
+
+# 1. Start menu open, pointer over "Programs"
+click 28 754
+move 80 562
+shot 01-start-menu.png
+key esc
+
+# 2. Drag "Welcome" by its caption, focus Notes, then minimise Notes
+drag 200 40 260 100
+click 700 200
+click 940 77
+shot 02-drag-focus-minimise.png
+
+# 3. Type German text into the Welcome text field:
+#    "Grüße @€ é ô <>|"  (dead keys: equal = ´, grave = ^)
+click 300 300
+key shift g
+key r
+key leftbrace
+key minus
+key e
+key space
+key altgr q
+key altgr e
+key space
+key equal
+key e
+key space
+key grave
+key o
+key space
+key 102nd
+key shift 102nd
+key altgr 102nd
+shot 03-typing-de.png
+
+# 4. Double-click the caption to maximise, then restore Notes from the taskbar
+dblclick 300 100
+click 300 754
+shot 04-maximise-restore.png

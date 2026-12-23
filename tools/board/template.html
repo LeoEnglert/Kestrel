@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel scrum board</title>
+<meta name="claude:search" content="Scrum board for the Kestrel OS project, a Linux-based operating system with a Windows 2000 style desktop. Shows the current sprint goal, a kanban of to do, in progress, review and done items with story points, epic progress and the product backlog. Styled like a classic Windows 2000 application window on a teal desktop.">
+<style>
+:root{color-scheme:light;--desk:#3a6ea5;--face:#d4d0c8;--hi:#fff;--lt:#e8e6e0;--sh:#808080;--dk:#404040;--ink:#000;--sel:#0a246a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.45 Tahoma,"Segoe UI",Verdana,Arial,sans-serif;overflow-x:clip;padding:clamp(10px,3vw,32px) max(16px,3vw)}
+.win{background:var(--face);border:1px solid;border-color:var(--lt) var(--dk) var(--dk) var(--lt);box-shadow:inset 1px 1px var(--hi),inset -1px -1px var(--sh);padding:3px;max-width:1240px;margin:0 auto 22px}
+.tb{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font-weight:bold;display:flex;align-items:center;gap:6px;padding:3px 3px 3px 6px;min-height:24px}
+.tb h1,.tb h2{font-size:14px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb i{width:18px;height:16px;background:var(--face);border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);display:inline-grid;place-items:center;color:#000;font:bold 10px/1 Tahoma,sans-serif;font-style:normal}
+.body{padding:10px}
+.sunk{background:#fff;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:inset 1px 1px var(--dk)}
+.raised{background:var(--face);border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--sh)}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 22px;align-items:end;margin-bottom:12px}
+.goal p{margin:2px 0 0;font-size:17px;font-weight:bold;max-width:70ch}
+.goal small,.meta{color:#333;font-size:13px}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.prog{height:22px;padding:2px;display:flex;gap:2px;margin:8px 0 14px}
+.prog span{width:10px;flex:none;background:var(--sel)}
+.prog em{font-style:normal;margin-left:auto;padding:0 6px;font-size:13px;line-height:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.col{padding:6px;min-height:120px}
+.col h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}
+.card{padding:7px 8px;margin-bottom:6px;font-size:13px}
+.card b{display:block;font-size:14px;font-weight:normal;margin:2px 0 4px}
+.tag{display:inline-flex;align-items:center;gap:5px}
+.tag::before{content:"";width:10px;height:10px;background:var(--c);border:1px solid #000}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pts{background:var(--sel);color:#fff;padding:0 6px;font-weight:bold}
+.done b{color:#555}
+.epics{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 22px}
+.ep{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:2px 8px;align-items:center;font-size:13px}
+.bar{grid-column:1/-1;height:14px;padding:1px}
+.bar{display:flex}.bar span{display:block;height:100%;background:var(--c)}.bar span.rv{background:color-mix(in srgb,var(--c) 35%,#fff)}.key{display:inline-block;width:10px;height:10px;vertical-align:-1px;border:1px solid var(--sh);margin:0 3px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th{background:var(--face);text-align:left;font-weight:normal;padding:3px 8px;border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #eee;vertical-align:top}
+tr.sp td{background:var(--face);font-weight:bold;border-top:1px solid var(--sh)}
+.st{white-space:nowrap}
+footer{max-width:1240px;margin:0 auto;color:#fff;font-size:13px}
+@media(max-width:600px){.goal{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;padding-block:6px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:#555}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<section class="win" aria-labelledby="t1">
+  <div class="tb"><h1 id="t1">Kestrel OS – Sprint board</h1><i>_</i><i>□</i><i>×</i></div>
+  <div class="body">
+    <div class="goal">
+      <div><small id="sprintMeta">Loading…</small><p id="goal"></p></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="prog sunk" id="prog" role="img"></div>
+    <div class="cols" id="cols"></div>
+  </div>
+</section>
+
+<section class="win" aria-labelledby="t2">
+  <div class="tb"><h2 id="t2">Epics</h2><i>×</i></div>
+  <div class="body"><p class="meta" style="margin:0 0 8px">Points per epic:<span class="key" style="background:#0a246a"></span>done (accepted)<span class="key" style="background:#9da8c8"></span>built, waiting for your review</p><div class="epics" id="epics"></div></div>
+</section>
+
+<section class="win" aria-labelledby="t3">
+  <div class="tb"><h2 id="t3">Product backlog</h2><i>×</i></div>
+  <div class="body"><div class="scroll sunk">
+    <table class="stack"><thead><tr><th>ID</th><th>Title</th><th>Epic</th><th>Pts</th><th>Status</th></tr></thead>
+    <tbody id="backlog"></tbody></table>
+  </div></div>
+</section>
+<footer id="foot"></footer>
+
+<script>
+{
+const D = /*BOARD_DATA*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const epic = Object.fromEntries(D.epics.map(e => [e.id, e]));
+const sprint = D.sprints.find(s => s.id === D.current_sprint);
+const mine = D.items.filter(i => i.sprint === sprint.id);
+const sum = a => a.reduce((t, i) => t + (i.points || 0), 0);
+const total = sum(mine), done = sum(mine.filter(i => i.status === 'done'));
+const pct = total ? Math.round(done * 100 / total) : 0;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const left = Math.max(0, Math.round((parse(sprint.end) - today) / 864e5) + 1);
+
+$('sprintMeta').textContent = `${sprint.name} · ${sprint.start} → ${sprint.end} · sprint goal`;
+$('goal').textContent = sprint.goal;
+$('stats').innerHTML = [[done + ' / ' + total, 'points done'], [mine.length, 'items'], [left, 'days left']]
+  .map(([v, l]) => `<div class="stat"><b>${esc(v)}</b>${esc(l)}</div>`).join('');
+const prog = $('prog');
+prog.setAttribute('aria-label', `${pct}% of sprint points done`);
+prog.innerHTML = '<span></span>'.repeat(Math.round(pct / 4)) + `<em>${pct}%</em>`;
+
+const card = i => {
+  const e = epic[i.epic] || {name: i.epic, color: '#888'};
+  return `<article class="card raised ${i.status === 'done' ? 'done' : ''}">
+    <div class="row"><span>${esc(i.id)} · ${esc(i.type)}</span><span class="pts">${esc(i.points)}</span></div>
+    <b>${esc(i.title)}</b>
+    <div class="row"><span class="tag" style="--c:${esc(e.color)}">${esc(e.name)}</span><span>${esc(i.owner || '')}</span></div>
+  </article>`;
+};
+const cols = [['todo', 'To do'], ['in-progress', 'In progress'], ['review', 'Review'], ['done', 'Done']];
+$('cols').innerHTML = cols.map(([k, n]) => {
+  const its = mine.filter(i => i.status === k);
+  return `<div class="col sunk" style="background:#ece9e2"><h3><span>${n}</span><span>${its.length} · ${sum(its)} pts</span></h3>${its.map(card).join('')}</div>`;
+}).join('');
+
+$('epics').innerHTML = D.epics.map(e => {
+  const its = D.items.filter(i => i.epic === e.id), t = sum(its), d = sum(its.filter(i => i.status === 'done'));
+  const r = sum(its.filter(i => i.status === 'review'));
+  const p = t ? d * 100 / t : 0, q = t ? r * 100 / t : 0;
+  return `<div class="ep" style="--c:${esc(e.color)}" title="${d} pts done, ${r} pts built and waiting for review, ${t} pts in all"><span>${esc(e.id)} · ${esc(e.name)}</span><span>${d}${r ? ' + ' + r : ''}/${t} pts</span><div class="bar sunk"><span style="width:${p}%"></span><span class="rv" style="width:${q}%"></span></div></div>`;
+}).join('');
+
+const groups = [...D.sprints.map(s => [s.name + ' – ' + s.goal, D.items.filter(i => i.sprint === s.id)]),
+  ['Not yet scheduled', D.items.filter(i => !i.sprint)]];
+const label = {backlog: 'Backlog', todo: 'To do', 'in-progress': 'In progress', review: 'Review', done: 'Done'};
+$('backlog').innerHTML = groups.filter(g => g[1].length).map(([n, its]) =>
+  `<tr class="sp"><td colspan="5">${esc(n)}</td></tr>` + its.map(i =>
+    `<tr><td>${esc(i.id)}</td><td>${esc(i.title)}</td><td>${esc((epic[i.epic] || {}).name || i.epic)}</td><td>${esc(i.points)}</td><td class="st">${esc(label[i.status] || i.status)}</td></tr>`).join('')
+).join('');
+/* Live update: when served over HTTP, reload if the file changed. */
+let lastModified = null;
+setInterval(async () => {
+  if (!/^https?:/.test(location.href)) return;
+  try {
+    const h = await fetch(location.href, {method: 'HEAD', cache: 'no-store'});
+    const m = h.headers.get('last-modified');
+    if (m && lastModified && m !== lastModified) location.reload();
+    lastModified = m;
+  } catch (e) { /* offline: stay as is */ }
+}, 5000);
+
+$('foot').textContent = `Updated ${D.updated} · ${D.items.length} items · source: board/board.json`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+printf	Writes formatted text to standard output: %d int, %u unsigned, %ld long, %x hex, %f double, %.2f two decimals, %s string, %c character, %p pointer, %% a percent sign. Returns the number of characters written.
+fprintf	Like printf, into the stream f (stdout, stderr or a file from fopen).
+sprintf	Like printf, into the buffer s. Prefer snprintf: it cannot write past the buffer.
+snprintf	Like printf, into the buffer s of n bytes; always ends it with a 0. Returns the length the whole text would have.
+vprintf	printf with the arguments as a va_list.
+vfprintf	fprintf with the arguments as a va_list.
+vsprintf	sprintf with the arguments as a va_list.
+vsnprintf	snprintf with the arguments as a va_list.
+scanf	Reads formatted input from standard input (%d, %s, ...) into the pointers given. Returns how many were read.
+sscanf	Like scanf, from the string s: sscanf("12 34", "%d %d", &a, &b).
+fscanf	Like scanf, from the stream f.
+puts	Writes the string s and a newline to standard output.
+putchar	Writes one character to standard output.
+getchar	Reads one character from standard input; EOF at the end.
+fopen	Opens a file: mode "r" read, "w" write (new or emptied), "a" append, "rb"/"wb" binary. Returns NULL on error (errno says why). Close it with fclose.
+fclose	Closes a file opened with fopen, writing what is still buffered.
+fread	Reads up to n items of size bytes from f into buf. Returns the number of items read.
+fwrite	Writes n items of size bytes from buf to f. Returns the number written.
+fgets	Reads one line (with its newline) of at most n-1 characters from f into s. Returns NULL at the end of the file.
+fputs	Writes the string s to f (no newline added).
+fgetc	Reads one character from f; EOF at the end.
+getc	Reads one character from f; EOF at the end.
+fputc	Writes the character c to f.
+putc	Writes the character c to f.
+ungetc	Pushes the character c back into f: the next read returns it.
+getline	Reads a whole line from f into *line (allocated or grown with malloc; free it). Returns its length, -1 at the end.
+fseek	Moves the position in f: SEEK_SET from the start, SEEK_CUR from here, SEEK_END from the end.
+ftell	The position in f, in bytes from the start.
+fflush	Writes what is buffered for f now.
+feof	Not 0 when a read reached the end of f.
+fileno	The file descriptor of the stream f.
+fdopen	A stream for the file descriptor fd.
+perror	Writes s, a colon and the text of errno to stderr.
+remove	Deletes the file path. Returns 0 on success.
+rename	Renames or moves a file. Returns 0 on success.
+tmpfile	Opens a temporary file that is deleted when closed.
+malloc	Allocates n bytes of memory (not cleared). Returns NULL when there is none. Give it back with free.
+calloc	Allocates n items of size bytes, all set to 0.
+realloc	Grows or shrinks the memory p to n bytes, keeping its contents; it may move. realloc(NULL, n) is malloc.
+free	Gives back memory from malloc, calloc or realloc. free(NULL) does nothing.
+exit	Ends the program with the status code (0: success).
+abort	Ends the program at once, as a failure.
+atexit	Calls func when the program ends with exit or by returning from main.
+atoi	The number at the start of the string s ("42" -> 42); 0 if there is none.
+atol	Like atoi, as a long.
+atoll	Like atoi, as a long long.
+atof	The decimal number at the start of s, as a double.
+strtol	The number at the start of s in the given base (10, 16, 0 = from its prefix); *end points behind it.
+strtoul	Like strtol, unsigned.
+strtoll	Like strtol, long long.
+strtoull	Like strtol, unsigned long long.
+strtod	The decimal number at the start of s, as a double; *end points behind it.
+abs	The absolute value of an int.
+labs	The absolute value of a long.
+llabs	The absolute value of a long long.
+rand	A pseudo-random number from 0 to RAND_MAX. srand sets where the sequence starts.
+srand	Starts the sequence of rand: srand(time(NULL)) gives another one each run.
+qsort	Sorts n items of size bytes at base; cmp(a, b) returns < 0, 0 or > 0.
+bsearch	Finds key in the sorted array base of n items; cmp as for qsort. Returns NULL if it is not there.
+getenv	The value of the environment variable name, or NULL.
+system	Runs a shell command.
+memcpy	Copies n bytes from s to d (they must not overlap: then use memmove). Returns d.
+memmove	Copies n bytes from s to d, also when they overlap.
+memset	Sets n bytes at d to the value c (memset(p, 0, n) clears).
+memcmp	Compares n bytes: < 0, 0 (equal) or > 0.
+memchr	The first byte c in the n bytes at s, or NULL.
+strlen	The length of the string s, without its closing 0.
+strnlen	Like strlen, at most n.
+strcpy	Copies the string s into d. d must be large enough; snprintf(d, size, "%s", s) is safer.
+strncpy	Copies at most n characters; d may be left without a closing 0.
+strcat	Appends the string s to d.
+strncat	Appends at most n characters of s to d, then a 0.
+strcmp	Compares two strings: < 0, 0 (equal) or > 0.
+strncmp	Compares at most n characters of two strings.
+strchr	The first character c in s, or NULL.
+strrchr	The last character c in s, or NULL.
+strstr	The first place where the string n is in h, or NULL.
+strdup	A copy of the string s in new memory (free it).
+strndup	A copy of at most n characters of s in new memory.
+strspn	How many characters at the start of s are all in a.
+strcspn	How many characters at the start of s are none of r.
+strpbrk	The first character of s that is in a, or NULL.
+strtok	Splits a string into tokens at the characters in delim: first call with the string, then with NULL. Changes the string.
+strtok_r	strtok with the position kept in *save (several at once).
+strerror	The text for an error number (errno).
+sin	The sine of x (radians).
+cos	The cosine of x (radians).
+tan	The tangent of x (radians).
+asin	The arc sine of x, in radians.
+acos	The arc cosine of x, in radians.
+atan	The arc tangent of x, in radians.
+atan2	The angle of the point (x, y) in radians, -pi to pi: atan2(y, x).
+sinh	The hyperbolic sine of x.
+cosh	The hyperbolic cosine of x.
+tanh	The hyperbolic tangent of x.
+sqrt	The square root of x.
+pow	x to the power of y.
+exp	e to the power of x.
+log	The natural logarithm of x.
+log10	The logarithm of x to base 10.
+log2	The logarithm of x to base 2.
+floor	x rounded down to a whole number.
+ceil	x rounded up to a whole number.
+round	x rounded to the nearest whole number (halves away from 0).
+fabs	The absolute value of a double.
+fmod	The remainder of x / y.
+modf	Splits x into its whole part (*ip) and its fraction (returned).
+frexp	Splits x into a fraction and a power of 2.
+ldexp	x times 2 to the power of e.
+isalpha	Not 0 for a letter.
+isdigit	Not 0 for 0-9.
+isalnum	Not 0 for a letter or digit.
+isspace	Not 0 for space, tab, newline, return, vertical tab, form feed.
+isupper	Not 0 for A-Z.
+islower	Not 0 for a-z.
+isxdigit	Not 0 for 0-9, a-f, A-F.
+ispunct	Not 0 for punctuation.
+isprint	Not 0 for a printable character (space too).
+toupper	The upper-case letter of c (others unchanged).
+tolower	The lower-case letter of c (others unchanged).
+time	Seconds since 1970-01-01 (UTC); also stored in *t unless t is NULL.
+clock_gettime	The time of clock (CLOCK_REALTIME, CLOCK_MONOTONIC) in *ts, seconds and nanoseconds.
+read	Reads up to n bytes from the file descriptor fd. Returns how many, 0 at the end, -1 on error.
+write	Writes n bytes to the file descriptor fd (1 standard output, 2 errors).
+close	Closes the file descriptor fd.
+lseek	Moves the position of fd (SEEK_SET, SEEK_CUR, SEEK_END).
+getcwd	The current folder into buf.
+chdir	Changes the current folder.
+unlink	Deletes a file.
+rmdir	Deletes an empty folder.
+getpid	The program's process number.
+isatty	Not 0 when fd is a terminal.
+rewind	Moves the stream f back to the start of the file and clears its end-of-file and error marks.
+ferror	Non-zero if a read or write on the stream f failed (clearerr resets it).
+strcasecmp	Compares two strings ignoring ASCII case: 0 equal, <0 if a sorts first, >0 if b does.
+strncasecmp	Like strcasecmp, comparing at most n characters.
+cbrt	The cube root of x (also for negative x: cbrt(-8) is -2).
+trunc	x with its fraction cut off, towards zero: trunc(-2.7) is -2.
+fmin	The smaller of x and y (the other one if one is NaN).
+fmax	The larger of x and y (the other one if one is NaN).
+hypot	sqrt(x*x + y*y) without overflow in between: the length of the vector (x, y).
+isnan	Non-zero if x is NaN (not a number, e.g. 0.0/0.0).
+isinf	Non-zero if x is +infinity or -infinity.
+clock	The processor time the program has used, in CLOCKS_PER_SEC units: (double)clock() / CLOCKS_PER_SEC is seconds.
+difftime	The seconds from time b to time a (both time_t), as a double.
+mktime	Turns a struct tm in local time into a time_t (seconds since 1970); fixes out-of-range fields (day 32 -> next month).
+localtime	Splits a time_t into a struct tm in the system's time zone (tm_year is years since 1900, tm_mon 0-11). Not thread-safe: use localtime_r.
+gmtime	Like localtime, in UTC.
+strftime	Formats a struct tm into s (max bytes): %Y year, %m month, %d day, %H:%M:%S time, %A weekday, %B month name. Returns the length, 0 if it did not fit.
+ctime	A time_t as text in the form "Sun Dec 20 14:03:00 2026\n".
+asctime	A struct tm as text in the form "Sun Dec 20 14:03:00 2026\n".
+nanosleep	Waits the time in *req (seconds and nanoseconds); other programs run meanwhile. 0, or -1 with errno.
+sleep	Waits the given number of seconds; other programs run meanwhile.
+usleep	Waits the given number of microseconds; other programs run meanwhile.
+open	Opens a file (POSIX): flags O_RDONLY, O_WRONLY, O_RDWR, plus O_CREAT, O_TRUNC, O_APPEND; mode (e.g. 0644) when creating. Returns a file descriptor for read/write/close, or -1 with errno.
+mkdir	Creates a folder (POSIX; mode e.g. 0755). 0, or -1 with errno (EEXIST: it exists).
+opendir	Opens a folder for reading its entries with readdir; NULL with errno if that fails. Close with closedir.
+readdir	The next entry of a folder opened with opendir (d_name its name, d_type DT_DIR / DT_REG), NULL at the end.
+closedir	Closes a folder opened with opendir.
+stat	Size (st_size), type (S_ISDIR(st_mode)) and modification time (st_mtime) of path into *st. 0, or -1 with errno (ENOENT: missing).
+iscntrl	Non-zero for a control character (0-31 and 127).
+assert	Stops the program with a message naming the file and line if the condition is false (unless NDEBUG is defined).
+setjmp	Saves the current place in a jmp_buf; returns 0 now, and again (with longjmp's value) when longjmp jumps back to it.
+longjmp	Jumps back to the setjmp that filled env, which then returns val (1 if val is 0). The function that called setjmp must still be running.
+va_start	Starts reading the arguments after last in a function with "..." arguments: va_list ap; va_start(ap, last).
+va_arg	The next "..." argument as type T: va_arg(ap, int). char and float arrive as int and double.
+va_end	Ends reading "..." arguments started with va_start or va_copy.
+signal	Sets what happens on a signal (SIGINT, ...): a handler function, SIG_DFL or SIG_IGN. Kestrel delivers only signals the program raises itself.
+raise	Sends the signal sig to the program itself: its handler runs, or the default action (ending the program).
+errno	The error number of the last call that failed (ENOENT, EACCES, ...); strerror(errno) is its text. Valid only right after a failure.
+pthread_create	Starts a thread running fn(arg); its id into *t. Threads of a program share its memory; use a mutex for shared data. 0 or an error number.
+pthread_join	Waits until thread t has ended; its return value into *ret (unless NULL). 0 or an error number.
+pthread_mutex_lock	Locks the mutex m, waiting while another thread holds it. Unlock with pthread_mutex_unlock.
+pthread_mutex_unlock	Unlocks the mutex m locked by this thread; a waiting thread may then take it.
+gettimeofday	The current time (seconds and microseconds since 1970, UTC) into *tv. Prefer clock_gettime.
+access	0 if path exists and may be used as mode says (F_OK exists, R_OK read, W_OK write, X_OK run), else -1 with errno.
+lrand48	A pseudo-random number from 0 to 2^31-1 (seed it with srand48).
+rand_r	Like rand, with the state in *seed: threads do not share it.
+div	Quotient and remainder of n / d at once: div_t r = div(17, 5) gives r.quot 3, r.rem 2.
+ldiv	div for long.
+alloca	Reserves size bytes on the stack; freed by itself when the function returns (no free). Only for small sizes.
+isascii	Non-zero if c is a 7-bit ASCII character (0-127).
+isgraph	Non-zero for a printable character other than blank (33-126).
+openat	Like open, with a relative path starting in the folder dirfd (AT_FDCWD: the current folder).
+basename	The last part of a path ("/a/b.txt" gives "b.txt"). May change path: pass a copy.
+dirname	The folder part of a path ("/a/b.txt" gives "/a", "b.txt" gives "."). May change path: pass a copy.
+acosh	The inverse hyperbolic cosine of x (x >= 1).
+asinh	The inverse hyperbolic sine of x.
+atanh	The inverse hyperbolic tangent of x (-1 < x < 1).
+copysign	x with the sign of y: copysign(3, -0.5) is -3.
+fabsf	fabs for float.
+fabsl	fabs for long double.
+finite	Non-zero if x is neither infinite nor NaN.
+fpclassify	The kind of x: FP_NAN, FP_INFINITE, FP_ZERO, FP_SUBNORMAL or FP_NORMAL.
+kill	Sends a signal to another process: not available in Kestrel (programs are not Linux processes); returns -1.
+va_copy	Copies a va_list (va_copy(dst, src)) to go through the same "..." arguments twice; end the copy with va_end.
+offsetof	The byte offset of a member in a struct: offsetof(struct point, y).
+fmemopen	Opens a memory buffer of size bytes as a FILE (mode "r", "w", ...): fprintf/fread work on it.
+open_memstream	A FILE that writes into a growing memory buffer; after fclose *ptr is the text (free it) and *size its length.
+renameat	Like rename, with relative paths starting in the folders olddirfd and newdirfd.
+vfscanf	fscanf with the arguments as a va_list.
+vsscanf	sscanf with the arguments as a va_list.
+drand48	A pseudo-random double from 0.0 up to (not including) 1.0; seed with srand48.
+erand48	Like drand48, with the state in xsubi[3] (threads do not share it).
+nrand48	Like lrand48, with the state in xsubi[3].
+srand48	Seeds drand48 and lrand48: the same seed gives the same numbers.
+mkstemp	Creates a new file from a name ending in "XXXXXX" (replaced by unique characters) and opens it; returns its file descriptor, or -1.
+mkstemps	Like mkstemp, with suffixlen characters after the XXXXXX (an extension).
+strtold	Like strtod, for long double (which is double in Kestrel).
+memccpy	Copies bytes from src to dest until the byte c was copied or n bytes; returns the place after c in dest, or NULL.
+stpcpy	Like strcpy, but returns the end of dest (its terminating 0): handy for appending.
+stpncpy	Like strncpy, returning the end of what was written in dest.
+strcoll	Compares two strings by the locale's order; in Kestrel the same as strcmp.
+strerror_r	The text of error number errnum into buf (len bytes): strerror for threads.
+ioctl	Device control on a file descriptor (terminal size with TIOCGWINSZ); most requests return -1 in Kestrel.
+getrandom	Fills buf with len cryptographically random bytes (keys, passwords); returns the count or -1.
+chmod	Changes a file's permission bits (0644 ...). Kestrel decides permissions by program, not by these bits: it has no effect.
+fchmodat	chmod with a path relative to the folder dirfd.
+fstat	stat for an open file descriptor: fstat(fd, &st).
+fstat64	fstat (files over 2 GB need no other call in Kestrel).
+fstatat	stat with a path relative to the folder dirfd; flags AT_SYMLINK_NOFOLLOW: like lstat.
+fstatat64	fstatat.
+lstat	Like stat, but for a symbolic link describes the link itself, not its target.
+lstat64	lstat.
+mkdirat	mkdir with a path relative to the folder dirfd.
+stat64	stat.
+wait	Waits for a child process: not available in Kestrel (no fork); returns -1.
+wait4	Not available in Kestrel (no child processes); returns -1.
+waitpid	Not available in Kestrel (no child processes); returns -1.
+brk	Not available in Kestrel; use malloc.
+clone3	Not available in Kestrel; use pthread_create for threads.
+dup	A second file descriptor for the same open file (the lowest free number); -1 with errno on failure.
+execve	Replaces the running program by another: not available in Kestrel; returns -1.
+execvp	Like execve, searching PATH: not available in Kestrel; returns -1.
+fork	Copies the running process: not available in Kestrel (one address space, programs are not Linux processes); returns -1. Use threads (pthread_create).
+getppid	The parent's process id; in Kestrel always 1.
+pipe	A pair of connected file descriptors: fds[1] writes, fds[0] reads what was written. 0 or -1.
+pipe2	pipe with flags (O_NONBLOCK, O_CLOEXEC).
+sbrk	Not available in Kestrel; use malloc.
+unlinkat	Removes a file (or, with AT_REMOVEDIR, an empty folder) with a path relative to the folder dirfd.

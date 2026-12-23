@@ -1,0 +1,49 @@
+# The Start menu (KST-161, KST-181). Sections: [Programs], [Documents],
+# [Settings], [Search] are submenus; [Help] and [Run] are what those items
+# start. Lines:  NAME | PROGRAM [ARGUMENTS] | ICON
+# ICON is a Kestrel icon name (sdk/include/kestrel_iconart.h). Entries whose
+# program is not installed are left out; programs you install yourself
+# (install NAME.kxe) follow the [Programs] entries. "~" is your folder.
+
+[Programs]
+Explorer          | explorer           | computer
+Kestrel Shell     | terminal           | shell
+Notes             | notes              | notes
+Kestrel IDE       | ide                | ide
+Web Browser       | browser            | browser
+Calculator        | calc               | calc
+Paint             | paint              | paint
+Image Viewer      | imageview          | picture
+3D Cube (GPU)     | cube               | display
+Task Manager      | taskmgr            | taskmgr
+Event Viewer      | eventvwr           | security
+Settings          | settings           | controlpanel
+Welcome           | welcome --show     | welcome
+Send Feedback     | feedback           | help
+
+[Documents]
+My Documents      | explorer ~         | documents
+Desktop           | explorer ~/Desktop | folder
+My Computer       | explorer /         | computer
+
+[Settings]
+Control Panel     | settings           | controlpanel
+Display           | settings display   | display
+Network           | settings network   | network
+Users             | settings users     | users
+Date and Time     | settings time      | datetime
+Keyboard          | settings keyboard  | keyboard
+Power Options     | settings power     | power
+Permissions       | settings permissions | security
+Event Viewer      | eventvwr           | security
+Task Manager      | taskmgr            | taskmgr
+
+[Search]
+For Files or Folders... | search ~     | search
+On the Internet...      | browser      | browser
+
+[Help]
+Help              | help               | help
+
+[Run]
+Run               | run                | run

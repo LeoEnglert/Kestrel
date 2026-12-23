@@ -1,0 +1,37 @@
+#!/bin/sh
+# Kestrel cross compiler for Debian packages (KST-197): clang for
+# wasm32-wasip1-threads with wasi-libc (threads), the Kestrel SDK overlays
+# and libraries, and wasi-libc's emulations (signal, getpid, process clocks;
+# mmap is the SDK's). Called as kc++ it compiles C++ against the libc++ the
+# build service made (llvm-toolchain-22), without exceptions; KCXX_SELF=1
+# leaves the C++ library out (to build that library). Libraries the service
+# built are in build/debian/sysroot. Links only when no -c/-S/-E/-M is given.
+K=$(cd "$(dirname "$0")/../.." && pwd)
+SYS="$K/build/debian/sysroot/usr"
+link=1
+for a in "$@"; do
+    shift
+    case "$a" in
+    -c|-S|-E|-M|-MM) link=0 ;;
+    -Wl,--start-group|-Wl,--end-group) continue ;; # wasm-ld resolves across all archives anyway
+    esac
+    set -- "$@" "$a"
+done
+cc=${KCLANG:-clang}
+cxx=
+case "$(basename "$0")" in kc++) cc=${KCLANGXX:-clang++}; cxx=1 ;; esac
+if [ -n "$cxx" ] && [ -z "$KCXX_SELF" ]; then
+    set -- -nostdinc++ -isystem "$SYS/include/c++/v1" -fno-exceptions "$@"
+fi
+set -- --target=wasm32-wasip1-threads -pthread --sysroot="$K/build/wasi/threads/sysroot" \
+    -resource-dir "$K/build/wasi/res" -isystem "$K/sdk/wasi/include" -mllvm -enable-emscripten-sjlj \
+    -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_MMAN -D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS \
+    -Wno-unused-command-line-argument "$@" -isystem "$SYS/include"
+if [ $link = 1 ]; then
+    [ -n "$cxx" ] && [ -z "$KCXX_SELF" ] && set -- -nostdlib++ "$@" -lc++ -lc++abi
+    set -- "$@" -L"$SYS/lib" -Wl,"$K/build/programs/obj/wasi-t/kestrel_crt.o" "$K/build/programs/wasi/libkestrel-wasi-threads.a" \
+        -lwasi-emulated-signal -lwasi-emulated-getpid -lwasi-emulated-process-clocks \
+        -Wl,--wrap=fcntl -Wl,--wrap=pthread_create -Wl,--allow-undefined-file="$K/build/programs/wasi/invoke.syms" -Wl,--max-memory=1073741824 \
+        -Wl,-z,stack-size=1048576
+fi
+exec "$cc" "$@"
