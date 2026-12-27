@@ -20,8 +20,8 @@ that its machine code obeys the isolation rules.
 **Try it in your browser:** <https://leoenglert.github.io/Kestrel/>. The whole
 system, its 64-bit kernel included, runs in an emulated PC
 ([v86_64](https://github.com/pmalacho-mit/v86_64)); slower than a real computer,
-and without the web browser and compilers. Build it with `make web`
-(`tools/web/`).
+with a small C compiler (`cc`) and the IDE, without the web browser and GCC. Build
+it with `make web`, or on a Mac with `tools/web/from-published.sh` (`tools/web/`).
 
 ## Pillars
 

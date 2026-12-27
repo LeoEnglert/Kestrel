@@ -48,3 +48,16 @@ $(CC_SDK)/.done: $(XCC_SRC)/lib/wlibc.a sdk/include/ui.h sdk/include/kestrel_ui.
 # kestrel-cc; the SDK's library descriptions and examples stay (the IDE's)
 PORT_KXES  += $(PROGS_OUT)/cc.kxe $(if $(KCC_NATIVE),,$(PROGS_OUT)/wcc.kxe)
 PORT_FILES += $(CC_SDK)/.done
+
+# The web version's cc (make web, KST-239): GCC is too big and too slow in the
+# emulated PC, so its disk gets this cc and wcc, whatever cc the system itself
+# has. (On a Mac, without this toolchain: tools/web/web-cc.sh.)
+WEB_CC := build/web/cc
+$(WEB_CC)/%.kxe: $(PROGS_OUT)/%.wasm $(ISO)
+	@mkdir -p $(@D)
+	$(ISO) -n $* -o $@ $<
+web-cc: $(WEB_CC)/cc.kxe $(WEB_CC)/wcc.kxe $(CC_SDK)/.done
+	rm -rf $(WEB_CC)/sdk && mkdir -p $(WEB_CC)/sdk
+	cp -r $(CC_SDK) $(WEB_CC)/sdk/c && rm -f $(WEB_CC)/sdk/c/.done
+	cp -r $(PROGS_OUT)/sdk/examples $(WEB_CC)/sdk/examples
+.PHONY: web-cc

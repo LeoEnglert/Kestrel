@@ -1,0 +1,11 @@
+/* Kestrel's look for the emulator's page (html.kestrel: only ?profile=kestrel) */
+html.kestrel, html.kestrel body { height: 100%; margin: 0; padding: 0; background: #3a6ea5; overflow: hidden; }
+html.kestrel #runtime_options, html.kestrel #runtime_infos, html.kestrel #terminal,
+html.kestrel #filesystem_panel, html.kestrel #manager, html.kestrel #toggle_ui,
+html.kestrel textarea#serial { display: none !important; }
+html.kestrel #loading { color: #fff; background: none; border: 0; font: 13px Tahoma, Verdana, sans-serif; text-align: center; margin-top: 30vh; }
+/* the screen at its own size, smaller only where the window is */
+html.kestrel #screen_container { position: fixed !important; inset: 0; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; box-shadow: none !important; align-items: center; justify-content: center; background: #3a6ea5; }
+html.kestrel #screen_container:not([style*="none"]) { display: flex !important; }
+html.kestrel #vga { width: min(1024px, 100vw, 133.333vh) !important; height: auto !important; image-rendering: auto !important; cursor: none; }
