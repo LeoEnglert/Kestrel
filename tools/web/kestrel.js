@@ -2,16 +2,9 @@
  * (tools/web/build-web.sh puts it into v86/index.html). The emulator itself
  * stays as pinned; this only stands between the page's events and it:
  *
- *   pointer   the emulated PS/2 mouse reports movements, never a position, and
- *             writes each into one byte: a fast one (more than 255 pixels)
- *             wraps around and Kestrel's pointer ends up somewhere else. Here
- *             the pointer's position in Kestrel is kept, movements go out in
- *             small steps, and entering the screen first pushes the pointer
- *             into the corner, so both pointers are always at the same place.
- *             The emulated mouse has room for few reports: movements go out
- *             once a frame, together, or a busy Kestrel would lose some. At an
- *             edge of the screen the pointer is pushed against it, which
- *             corrects what was lost all the same.
+ *   pointer   where the visitor's pointer is over the screen is told to
+ *             Kestrel as a position (tablet.js), once a frame; the emulated
+ *             PS/2 mouse, which knows only movements, is left out.
  *   keyboard  Kestrel's layout is English (US) for visitors whose browser is
  *             in English, else German. The character a key makes on the
  *             visitor's own keyboard is typed with the key that makes it in
@@ -27,96 +20,66 @@
     document.documentElement.classList.add("kestrel");
 
     /* ---- pointer -------------------------------------------------------- */
-    const STEP = 240;            /* pixels in one report: fits its byte */
-    const own = new WeakSet();   /* the events made here */
-    let canvas = null, inside = false;
-    let at = null;               /* Kestrel's pointer; null: unknown */
-
-    function send(type, init, which) {
-        const e = new MouseEvent(type, Object.assign({ bubbles: true, cancelable: true }, init));
-        if (which) Object.defineProperty(e, "which", { value: which });
-        own.add(e);
-        canvas.dispatchEvent(e);
+    let canvas = null;
+    let at = null;               /* where the pointer is: 0..1 across and down */
+    let pressed = 0;                /* the buttons pressed on the screen */
+    let frame = 0, moved = false;
+    function report() {
+        moved = false;
+        self.kestrel_tablet.report(at.x, at.y, pressed);
     }
-    function push(dx, dy) {
-        while (dx || dy) {
-            const x = Math.max(-STEP, Math.min(STEP, dx)), y = Math.max(-STEP, Math.min(STEP, dy));
-            send("mousemove", { movementX: x, movementY: y });
-            dx -= x, dy -= y;
-        }
-    }
-    let want = null, frame = 0;  /* where the visitor's pointer is; the next frame */
-    let edge = [0, 0];           /* the edges it touches: -1, 0 or 1 across and down */
-    function flush() {
-        if (!want) return;
-        const { x, y } = want, w = canvas.width, h = canvas.height;
-        want = null;
-        if (!at) {
-            push(-w - STEP, -h - STEP); /* the corner, from anywhere */
-            at = { x: 0, y: 0 };
-        }
-        const touch = [x === 0 ? -1 : x === w - 1 ? 1 : 0, y === 0 ? -1 : y === h - 1 ? 1 : 0];
-        push(x - at.x + (touch[0] !== edge[0] ? touch[0] * w : 0), y - at.y + (touch[1] !== edge[1] ? touch[1] * h : 0));
-        edge = touch;
-        at = { x, y };
-    }
-    function point(e) {
-        const r = canvas.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
-        want = { x: clamp((e.clientX - r.left) * canvas.width / r.width, canvas.width),
-                 y: clamp((e.clientY - r.top) * canvas.height / r.height, canvas.height) };
-        if (frame) return;
-        flush();
-        frame = requestAnimationFrame(function next() {
-            frame = want ? requestAnimationFrame(next) : 0;
-            flush();
-        });
+    function pixel(x, y) {       /* a pixel of Kestrel's screen -> 0..1 */
+        const place = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v))) / (n - 1);
+        return { x: place(x, canvas.width), y: place(y, canvas.height) };
     }
     function on_mouse(e) {
-        if (own.has(e)) return;
         canvas = canvas || document.getElementById("vga");
         if (!canvas) return;
         const over = e.target === canvas || canvas.parentNode.contains(e.target);
-        if (over && !inside) at = null;
-        inside = over;
-        if (!over && !(e.buttons && at)) return; /* a drag goes on outside */
-        if (e.type === "mousemove") {
-            e.stopImmediatePropagation();
-            point(e);
-        } else { /* a click: the pointer there first, then the click itself goes on to the emulator */
-            point(e), flush();
+        const before = pressed;
+        if (e.type === "mousedown" && over) pressed = e.buttons;
+        else pressed &= e.buttons;
+        if (!over && !before) return; /* a drag goes on outside */
+        e.stopPropagation();     /* not to the emulator's mouse */
+        const r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        at = pixel((e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height);
+        moved = true;
+        if (e.type !== "mousemove") e.preventDefault();
+        if (e.type !== "mousemove" || pressed !== before) report();
+        else if (!frame) {
+            report();
+            frame = requestAnimationFrame(function next() {
+                frame = moved ? requestAnimationFrame(next) : 0;
+                if (moved) report();
+            });
         }
     }
-    window.addEventListener("mousemove", on_mouse, true);
-    window.addEventListener("mousedown", on_mouse, true);
-    window.addEventListener("mouseup", on_mouse, true);
+    for (const t of ["mousemove", "mousedown", "mouseup"]) window.addEventListener(t, on_mouse, true);
     /* over a page of the Web Browser (host.js) the visitor's own pointer is
      * seen, Kestrel's waits in the corner; a drag goes on over pages */
     window.addEventListener("mouseover", e => {
-        if (e.target.nodeName === "IFRAME" && at && !e.buttons) flush(), push(canvas.width - 1 - at.x, canvas.height - 1 - at.y), at = { x: canvas.width - 1, y: canvas.height - 1 };
+        if (e.target.nodeName === "IFRAME" && at && !e.buttons) at = { x: 1, y: 1 }, report();
     }, true);
-    window.addEventListener("mousedown", e => {
-        if (own.has(e)) return;
+    window.addEventListener("mousedown", () => {
         document.documentElement.classList.add("drag");
         if (document.activeElement && document.activeElement.nodeName === "IFRAME") document.activeElement.blur(), window.focus();
     }, true);
     for (const t of ["mouseup", "mousemove"])
-        window.addEventListener(t, e => { if (!own.has(e) && !e.buttons) document.documentElement.classList.remove("drag"); }, true);
+        window.addEventListener(t, e => { if (!e.buttons) document.documentElement.classList.remove("drag"); }, true);
     /* host.js: a click at x, y of Kestrel's screen, the pointer back afterwards */
     self.kestrel_click = (x, y) => {
         if (!canvas || !at) return;
-        flush();
-        push(x - at.x, y - at.y);
-        send("mousedown", { button: 0, buttons: 1 }, 1);
-        send("mouseup", { button: 0 }, 1);
-        push(at.x - x, at.y - y);
+        const p = pixel(x, y), t = self.kestrel_tablet;
+        t.report(p.x, p.y, 0), t.report(p.x, p.y, 1), t.report(p.x, p.y, 0);
+        report();
     };
     /* the emulator captures the pointer on every click; then nobody knows where
      * it is, and there is no need to: the two pointers are at the same place */
     Element.prototype.requestPointerLock = () => Promise.resolve();
 
     /* ---- keyboard ------------------------------------------------------- */
+    const own = new WeakSet();   /* the events made here */
     const LAYOUT = /^en\b/i.test(navigator.language || "") ? "us" : "de";
     /* character -> [key, level]: runtime/platform/keymap.c */
     const S = 1, G = 2, KEYS = new Map([[" ", ["Space", 0]]]);

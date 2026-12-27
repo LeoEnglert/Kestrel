@@ -128,7 +128,7 @@ cp "$VM/bzImage" "$SITE/v86/images/bzImage"
 cp -r "$CACHE/build" "$CACHE/bios" "$SITE/v86/"
 cp -r "$CACHE/app/." "$SITE/v86/"
 # Kestrel's part of the emulator's page: pointer, keyboard, signing key, look
-cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/host.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
+cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/host.js" "$ROOT/tools/web/tablet.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
 cp -r "$ROOT/tools/web/browser" "$SITE/v86/browser"
 python3 "$ROOT/tools/web/mkops.py" "$ROOT/sdk/gl/kgl_ops.h" > "$SITE/v86/kgl_ops.js"
 python3 "$ROOT/tools/web/mkpage.py" "$SITE/v86/index.html"
