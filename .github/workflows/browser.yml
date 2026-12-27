@@ -1,0 +1,259 @@
+# Kestrel's Web Browser (WebKit) for the web version, built on GitHub's
+# machines (KST-239) with tools/web/webkit.sh.
+#
+# A job may take 6 hours. WebKit gets up to three, each going on with the files
+# the one before compiled (ccache). The result is the artifact "kestrel-browser".
+# Nothing here can write to the repository.
+name: Web Browser
+
+on:
+  push:
+    branches: [web-browser-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CCACHE_DIR: /home/runner/ccache
+  CCACHE_MAXSIZE: 4G
+
+jobs:
+  libraries:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: tools/web/webkit-machine.sh
+      # the key: the toolchain's files. After a change to the recipe of a
+      # library that is built already, count the 1 up (everywhere)
+      - name: What is built already
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-
+      - name: Toolchain
+        run: tools/web/webkit.sh tools
+      - name: Libraries
+        run: tools/web/webkit.sh libs
+      - name: Keep what is built
+        if: success() || failure()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-libraries
+          path: |
+            build/debian-native/out/*.log
+            build/kcc/*.log
+            build/wasi/threads/build.log
+          retention-days: 7
+
+  webkit-1:
+    needs: libraries
+    runs-on: ubuntu-26.04
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: tools/web/webkit-machine.sh
+      - name: Libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-
+          fail-on-cache-miss: true
+      - name: Files compiled before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-1
+          restore-keys: ccache-1-
+      - name: WebKit
+        id: build
+        run: |
+          log=build/debian-native/out/wpewebkit.log
+          (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
+          watch=$!
+          code=0
+          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          kill $watch
+          ccache -s
+          df -h .
+          if [ $code = 0 ]; then echo done=true >> "$GITHUB_OUTPUT"
+          elif [ $code = 124 ]; then echo "Not finished yet: the next job goes on"
+          else exit $code; fi
+      - name: Keep the compiled files
+        if: success() || failure()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-1
+      - name: Pack
+        if: steps.build.outputs.done == 'true'
+        run: tools/web/webkit.sh pack
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kestrel-browser
+          path: build/web/browser.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-webkit-1
+          path: build/debian-native/out/wpewebkit.log
+          retention-days: 7
+
+  webkit-2:
+    needs: [libraries, webkit-1]
+    if: needs.webkit-1.outputs.done != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: tools/web/webkit-machine.sh
+      - name: Libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-
+          fail-on-cache-miss: true
+      - name: Files compiled before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-2
+          restore-keys: ccache-1-
+      - name: WebKit
+        id: build
+        run: |
+          log=build/debian-native/out/wpewebkit.log
+          (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
+          watch=$!
+          code=0
+          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          kill $watch
+          ccache -s
+          df -h .
+          if [ $code = 0 ]; then echo done=true >> "$GITHUB_OUTPUT"
+          elif [ $code = 124 ]; then echo "Not finished yet: the next job goes on"
+          else exit $code; fi
+      - name: Keep the compiled files
+        if: success() || failure()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-2
+      - name: Pack
+        if: steps.build.outputs.done == 'true'
+        run: tools/web/webkit.sh pack
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kestrel-browser
+          path: build/web/browser.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-webkit-2
+          path: build/debian-native/out/wpewebkit.log
+          retention-days: 7
+
+  webkit-3:
+    needs: [libraries, webkit-2]
+    if: needs.webkit-2.outputs.done != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: tools/web/webkit-machine.sh
+      - name: Libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-
+          fail-on-cache-miss: true
+      - name: Files compiled before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-3
+          restore-keys: ccache-1-
+      - name: WebKit
+        id: build
+        run: |
+          log=build/debian-native/out/wpewebkit.log
+          (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
+          watch=$!
+          code=0
+          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          kill $watch
+          ccache -s
+          df -h .
+          if [ $code = 0 ]; then echo done=true >> "$GITHUB_OUTPUT"
+          elif [ $code = 124 ] && false; then echo "Not finished yet: the next job goes on"
+          else exit $code; fi
+      - name: Keep the compiled files
+        if: success() || failure()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/ccache
+          key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-3
+      - name: Pack
+        if: steps.build.outputs.done == 'true'
+        run: tools/web/webkit.sh pack
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kestrel-browser
+          path: build/web/browser.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-webkit-3
+          path: build/debian-native/out/wpewebkit.log
+          retention-days: 7
