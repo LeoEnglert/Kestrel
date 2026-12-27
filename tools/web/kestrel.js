@@ -8,6 +8,10 @@
  *             the pointer's position in Kestrel is kept, movements go out in
  *             small steps, and entering the screen first pushes the pointer
  *             into the corner, so both pointers are always at the same place.
+ *             The emulated mouse has room for few reports: movements go out
+ *             once a frame, together, or a busy Kestrel would lose some. At an
+ *             edge of the screen the pointer is pushed against it, which
+ *             corrects what was lost all the same.
  *   keyboard  Kestrel's layout is English (US) for visitors whose browser is
  *             in English, else German. The character a key makes on the
  *             visitor's own keyboard is typed with the key that makes it in
@@ -23,7 +27,7 @@
     document.documentElement.classList.add("kestrel");
 
     /* ---- pointer -------------------------------------------------------- */
-    const STEP = 100;            /* pixels in one report: fits its byte */
+    const STEP = 240;            /* pixels in one report: fits its byte */
     const own = new WeakSet();   /* the events made here */
     let canvas = null, inside = false;
     let at = null;               /* Kestrel's pointer; null: unknown */
@@ -41,18 +45,33 @@
             dx -= x, dy -= y;
         }
     }
+    let want = null, frame = 0;  /* where the visitor's pointer is; the next frame */
+    let edge = [0, 0];           /* the edges it touches: -1, 0 or 1 across and down */
+    function flush() {
+        if (!want) return;
+        const { x, y } = want, w = canvas.width, h = canvas.height;
+        want = null;
+        if (!at) {
+            push(-w - STEP, -h - STEP); /* the corner, from anywhere */
+            at = { x: 0, y: 0 };
+        }
+        const touch = [x === 0 ? -1 : x === w - 1 ? 1 : 0, y === 0 ? -1 : y === h - 1 ? 1 : 0];
+        push(x - at.x + (touch[0] !== edge[0] ? touch[0] * w : 0), y - at.y + (touch[1] !== edge[1] ? touch[1] * h : 0));
+        edge = touch;
+        at = { x, y };
+    }
     function point(e) {
         const r = canvas.getBoundingClientRect();
         if (!r.width || !r.height) return;
         const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
-        const x = clamp((e.clientX - r.left) * canvas.width / r.width, canvas.width);
-        const y = clamp((e.clientY - r.top) * canvas.height / r.height, canvas.height);
-        if (!at) {
-            push(-canvas.width - STEP, -canvas.height - STEP); /* the corner, from anywhere */
-            at = { x: 0, y: 0 };
-        }
-        push(x - at.x, y - at.y);
-        at = { x, y };
+        want = { x: clamp((e.clientX - r.left) * canvas.width / r.width, canvas.width),
+                 y: clamp((e.clientY - r.top) * canvas.height / r.height, canvas.height) };
+        if (frame) return;
+        flush();
+        frame = requestAnimationFrame(function next() {
+            frame = want ? requestAnimationFrame(next) : 0;
+            flush();
+        });
     }
     function on_mouse(e) {
         if (own.has(e)) return;
@@ -65,16 +84,17 @@
         if (e.type === "mousemove") {
             e.stopImmediatePropagation();
             point(e);
-        } else if (e.type === "mousedown") {
-            point(e); /* the click itself goes on to the emulator */
+        } else { /* a click: the pointer there first, then the click itself goes on to the emulator */
+            point(e), flush();
         }
     }
     window.addEventListener("mousemove", on_mouse, true);
     window.addEventListener("mousedown", on_mouse, true);
+    window.addEventListener("mouseup", on_mouse, true);
     /* over a page of the Web Browser (host.js) the visitor's own pointer is
      * seen, Kestrel's waits in the corner; a drag goes on over pages */
     window.addEventListener("mouseover", e => {
-        if (e.target.nodeName === "IFRAME" && at && !e.buttons) push(canvas.width - 1 - at.x, canvas.height - 1 - at.y), at = { x: canvas.width - 1, y: canvas.height - 1 };
+        if (e.target.nodeName === "IFRAME" && at && !e.buttons) flush(), push(canvas.width - 1 - at.x, canvas.height - 1 - at.y), at = { x: canvas.width - 1, y: canvas.height - 1 };
     }, true);
     window.addEventListener("mousedown", e => {
         if (own.has(e)) return;
@@ -86,6 +106,7 @@
     /* host.js: a click at x, y of Kestrel's screen, the pointer back afterwards */
     self.kestrel_click = (x, y) => {
         if (!canvas || !at) return;
+        flush();
         push(x - at.x, y - at.y);
         send("mousedown", { button: 0, buttons: 1 }, 1);
         send("mouseup", { button: 0 }, 1);
