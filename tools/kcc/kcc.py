@@ -28,7 +28,9 @@ K = os.path.normpath(T + '/../..')
 B = os.environ.get('KCC_BUILD', K + '/build/kcc')
 SYSROOT = os.environ.get('KCC_SYSROOT', B + '/sysroot')
 
-GCC_FLAGS = ['-mx32', '-maddress-mode=long', '-fPIE', '-mno-red-zone', '-ffixed-r11', '-ffixed-r14',
+# -march: only SSE2 passes the verifier; the build machine's gcc may default to
+# more (Ubuntu's amd64v3 packages: AVX2, BMI)
+GCC_FLAGS = ['-march=x86-64', '-mtune=generic', '-mx32', '-maddress-mode=long', '-fPIE', '-mno-red-zone', '-ffixed-r11', '-ffixed-r14',
              '-ffixed-r15', '-fcf-protection=none', '-fno-stack-protector', '-fno-asynchronous-unwind-tables',
              '-fno-unwind-tables', '-fno-jump-tables', '-mstringop-strategy=libcall', '-fno-plt',
              '-mlong-double-64', '-ftls-model=local-exec', '-fno-stack-clash-protection', '-fno-isolate-erroneous-paths-dereference', '-mno-80387', '-fno-tree-loop-distribute-patterns', '-Wno-attributes',

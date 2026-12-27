@@ -37,7 +37,12 @@ tools)
     t=$(mktemp -d)
     printf '#include <stdio.h>\nint main(void) { puts("C"); }\n' > "$t/a.c"
     printf '#include <string>\n#include <cstdio>\nint main() { std::string s = "C++"; puts(s.c_str()); }\n' > "$t/b.cpp"
-    tools/kcc/kcc -O2 "$t/a.c" -o "$t/a.kxe"
+    KCC_WORK="$t/w" tools/kcc/kcc -O2 "$t/a.c" -o "$t/a.kxe" 2> "$t/err" || {
+        cat "$t/err" >&2 # and the instruction the verifier names
+        at=$(sed -n 's/.*code offset \([0-9]*\).*/\1/p' "$t/err" | head -1)
+        [ -z "$at" ] || sh tools/kcc/where.sh "$t/w" "$at" >&2
+        exit 1
+    }
     tools/kcc/kc++ -O2 "$t/b.cpp" -o "$t/b.kxe"
     ls -l "$t"/*.kxe
     rm -rf "$t"

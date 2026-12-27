@@ -23,4 +23,5 @@ for t in "$B"/*; do [ -x "$t" ] || { echo "webkit-machine: no $t" >&2; exit 1; }
 echo "$B" >> "$GITHUB_PATH"
 "$B/clang" --version | head -1
 "$B/gcc" --version | head -1
+"$B/gcc" -Q --help=target | grep -E '^ *-(march|mtune)=' # what it makes code for by itself
 nproc && free -g | head -2 && df -h / "$GITHUB_WORKSPACE"
