@@ -1,0 +1,16 @@
+{
+    "schema": "v86-machine/1",
+    "id": "kestrel",
+    "name": "Kestrel OS",
+    "os": { "family": "Linux", "distro": "kestrel", "version": "web", "arch": "x86_64", "ui": "graphical" },
+    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc), the Kestrel IDE and 3D programs. What you do here stays in this tab.",
+    "homepage": "https://github.com/LeoEnglert/Kestrel",
+    "icon": { "text": "K", "color": "#0a246a" },
+    "machine": { "memory_mb": 1024, "vram_mb": 16, "acpi": true, "floppy_drives": false,
+                 "net_device_type": "virtio", "relay_url": "fetch", "disable_audio": true },
+    "media": {
+        "hda": { "url": "kestrel-web.img.zst", "size": 134217728, "async": true, "fixed_chunk_size": 1048576, "use_parts": true },
+        "bzimage": "bzImage"
+    },
+    "cmdline": "root=/dev/sda rw rootfstype=ext4 init=/system/kestrel console=ttyS0 loglevel=4 panic=10"
+}

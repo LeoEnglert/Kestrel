@@ -1,0 +1,1 @@
+{ "schema": "v86-machine-catalogue/1", "image_base": "../images/", "profiles": ["kestrel.json"] }

@@ -1,0 +1,17 @@
+/* Kestrel's look for the emulator's page (html.kestrel: only ?profile=kestrel) */
+html.kestrel, html.kestrel body { height: 100%; margin: 0; padding: 0; background: #1e2329; overflow: hidden; }
+html.kestrel #runtime_options, html.kestrel #runtime_infos, html.kestrel #terminal,
+html.kestrel #filesystem_panel, html.kestrel #manager, html.kestrel #toggle_ui,
+html.kestrel textarea#serial { display: none !important; }
+html.kestrel #loading { color: #fff; background: none; border: 0; font: 13px Tahoma, Verdana, sans-serif; text-align: center; margin-top: 30vh; }
+/* around the screen: not the colour of Kestrel's desktop, so that its edge is seen */
+/* the screen at its own size, smaller only where the window is */
+html.kestrel #screen_container { position: fixed !important; inset: 0; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; box-shadow: none !important; align-items: center; justify-content: center; background: #1e2329; }
+html.kestrel #screen_container:not([style*="none"]) { display: flex !important; }
+html.kestrel #vga { width: min(1024px, 100vw, 133.333vh) !important; height: auto !important; image-rendering: auto !important; cursor: none;
+    box-shadow: 0 0 0 1px #000, 0 6px 30px rgba(0, 0, 0, .6); }
+/* sharp on screens with 2 or 3 pixels for one */
+@media (min-width: 1024px) and (min-height: 768px) and (resolution: 2dppx), (min-width: 1024px) and (min-height: 768px) and (resolution: 3dppx) {
+    html.kestrel #vga { image-rendering: pixelated !important; }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel OS: in your browser</title>
+<style>
+  body { margin: 0; background: #3a6ea5; font: 13px Tahoma, Verdana, "Segoe UI", sans-serif; color: #000; }
+  .win { max-width: 640px; margin: 48px auto; background: #d4d0c8; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
+  .title { background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; font-weight: bold; padding: 4px 8px; }
+  .body { padding: 16px 20px 20px; line-height: 1.5; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #404040; margin-bottom: 14px; }
+  .btn { display: inline-block; padding: 6px 22px; background: #d4d0c8; color: #000; text-decoration: none;
+         border: 2px solid; border-color: #fff #404040 #404040 #fff; outline: 1px solid #000; font-weight: bold; }
+  .btn:active { border-color: #404040 #fff #fff #404040; }
+  ul { padding-left: 20px; margin: 10px 0; }
+  .small { font-size: 12px; color: #303030; }
+  a { color: #0a246a; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="title">Kestrel OS</div>
+  <div class="body">
+    <h1>Kestrel, in your browser</h1>
+    <div class="sub">A desktop operating system on the Linux kernel: every program is verified machine code, and it may do only what its permissions allow.</div>
+    <p><a class="btn" href="v86/?profile=kestrel">Start Kestrel</a></p>
+    <ul>
+      <li>The whole system runs here: Kestrel's 64-bit Linux kernel and runtime in an emulated PC (<a href="https://github.com/pmalacho-mit/v86_64">v86_64</a>, WebAssembly), so it is slower than on a real computer.</li>
+      <li>It starts as <b>user</b>, an administrator without a password. What you do stays in this browser tab; reload and it is new again.</li>
+      <li>Write programs: the Kestrel IDE, or <code>cc hello.c</code> in the Kestrel Shell (examples in <code>/system/sdk/examples</code>).</li>
+      <li>3D programs draw on your graphics card (WebGL 2): try <code>cube</code> and <code>k3d-demo</code>.</li>
+      <li>The web version leaves out the web browser, GCC and the sources (too big for a page). Programs reach only web servers that allow requests from other pages. The real thing runs from a USB stick.</li>
+      <li>Keyboard: type as on your own (English layout if your browser is in English, else German). The Win (Cmd) key or Ctrl+Esc opens the Start menu; type a program's name and press Enter.</li>
+    </ul>
+    <p class="small">Source: <a href="https://github.com/LeoEnglert/Kestrel">github.com/LeoEnglert/Kestrel</a>. The emulator is v86_64, a 64-bit fork of <a href="https://github.com/copy/v86">v86</a> (BSD-2-Clause, see <a href="v86/LICENSE">its license</a>).</p>
+  </div>
+</div>
+</body>
+</html>
