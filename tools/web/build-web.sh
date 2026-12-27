@@ -20,8 +20,9 @@
 # cc: GCC is too big and too slow for an emulated PC, so the web disk gets the
 # small C compiler (cc and wcc from ports/wcc, make web-cc) with its SDK.
 #
-# The Web Browser and 3D programs use the visitor's browser and graphics card
-# (host.js, browser.c, kgpu.c), so that they are fast in an emulated PC too.
+# 3D programs use the visitor's graphics card (host.js, kgpu.c), so that they
+# are fast in an emulated PC too. The Web Browser is left out: only the real one
+# (WebKit, inside Kestrel) may come here, no frames of the visitor's browser.
 #
 # Every program is verified here already (mkstore.c), and the page makes the
 # visitor's signing key (kestrel.js).
@@ -37,7 +38,7 @@ CC_WEB=$OUT/cc
 PATH=$PATH:/opt/homebrew/opt/e2fsprogs/sbin:/usr/local/opt/e2fsprogs/sbin # macOS
 
 [ -d "$VM/root/system" ] && [ -f "$VM/bzImage" ] || { echo "build-web: run make web (or tools/web/from-published.sh) first" >&2; exit 1; }
-[ -f "$CC_WEB/wcc.kxe" ] && [ -f "$CC_WEB/browser.kxe" ] && [ -f "$CC_WEB/kgpu" ] && [ -d "$CC_WEB/sdk/c" ] || { echo "build-web: run make web-cc (or tools/web/web-cc.sh) first" >&2; exit 1; }
+[ -f "$CC_WEB/wcc.kxe" ] && [ -f "$CC_WEB/cube.kxe" ] && [ -f "$CC_WEB/kgpu" ] && [ -d "$CC_WEB/sdk/c" ] || { echo "build-web: run make web-cc (or tools/web/web-cc.sh) first" >&2; exit 1; }
 
 # ---- v86_64, pinned ---------------------------------------------------------
 V86_COMMIT=382031f00fbb08429e47bcb0ed1a25d24a39393c
@@ -129,7 +130,6 @@ cp -r "$CACHE/build" "$CACHE/bios" "$SITE/v86/"
 cp -r "$CACHE/app/." "$SITE/v86/"
 # Kestrel's part of the emulator's page: pointer, keyboard, signing key, look
 cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/host.js" "$ROOT/tools/web/tablet.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
-cp -r "$ROOT/tools/web/browser" "$SITE/v86/browser"
 python3 "$ROOT/tools/web/mkops.py" "$ROOT/sdk/gl/kgl_ops.h" > "$SITE/v86/kgl_ops.js"
 python3 "$ROOT/tools/web/mkpage.py" "$SITE/v86/index.html"
 mkdir -p "$SITE/v86/profiles"
@@ -142,7 +142,7 @@ cat > "$SITE/v86/profiles/kestrel.json" <<EOF
     "id": "kestrel",
     "name": "Kestrel OS",
     "os": { "family": "Linux", "distro": "kestrel", "version": "web", "arch": "x86_64", "ui": "graphical" },
-    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc), the Kestrel IDE, a web browser and 3D programs. What you do here stays in this tab.",
+    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc), the Kestrel IDE and 3D programs. What you do here stays in this tab.",
     "homepage": "https://github.com/LeoEnglert/Kestrel",
     "icon": { "text": "K", "color": "#0a246a" },
     "machine": { "memory_mb": 1024, "vram_mb": 16, "acpi": true, "floppy_drives": false,

@@ -56,14 +56,10 @@ WEB_CC := build/web/cc
 $(WEB_CC)/%.kxe: $(PROGS_OUT)/%.wasm $(ISO)
 	@mkdir -p $(@D)
 	$(ISO) -n $* -o $@ $<
-# its own programs: the Web Browser, the 3D demos (KGL_WEB: their frames stay
+# its own programs: the 3D demos (KGL_WEB: their frames stay
 # in the page) and kgpu, their graphics card
 WEB_GL := -Isdk/gl/include -Isdk/gl -Isdk/k3d -Iports/stb -idirafter sdk/include -DKGL_WEB -w
 WEB_WASM = $(ISO) -n $(basename $(@F)) -o $@ $(WEB_CC)/$(basename $(@F)).wasm && rm -f $(WEB_CC)/$(basename $(@F)).wasm
-$(WEB_CC)/browser.kxe: tools/web/browser.c sdk/gl/kgl_ops.h $(WASI_DEPS) $(ISO) | $(WASI_READY)
-	@mkdir -p $(@D)
-	$(WASI_CC) $(WASI_CFLAGS) -idirafter sdk/include -Wall -Wextra -Werror $< $(WASI_LIBS) -o $(WEB_CC)/browser.wasm
-	$(WEB_WASM)
 $(WEB_CC)/cube.kxe: programs/cube/cube.c $(KGL_SRCS) $(WASI_DEPS) $(ISO) | $(WASI_READY)
 	@mkdir -p $(@D)
 	$(WASI_CC) $(WASI_CFLAGS) $(WEB_GL) $< sdk/gl/kgl.c $(WASI_LIBS) -o $(WEB_CC)/cube.wasm
@@ -75,7 +71,7 @@ $(WEB_CC)/k3d-demo.kxe: programs/k3d-demo/main.c $(K3D_SRCS) $(KGL_SRCS) $(WASI_
 $(WEB_CC)/kgpu: tools/web/kgpu.c sdk/gl/kgl_ops.h
 	@mkdir -p $(@D)
 	$(CC) -static -O2 -s -Wall -Wextra -I. $< -o $@
-web-cc: $(foreach p,cc wcc browser cube k3d-demo,$(WEB_CC)/$(p).kxe) $(WEB_CC)/kgpu $(CC_SDK)/.done
+web-cc: $(foreach p,cc wcc cube k3d-demo,$(WEB_CC)/$(p).kxe) $(WEB_CC)/kgpu $(CC_SDK)/.done
 	rm -rf $(WEB_CC)/sdk && mkdir -p $(WEB_CC)/sdk
 	cp -r $(CC_SDK) $(WEB_CC)/sdk/c && rm -f $(WEB_CC)/sdk/c/.done
 	cp -r $(PROGS_OUT)/sdk/examples $(WEB_CC)/sdk/examples

@@ -56,24 +56,6 @@
         }
     }
     for (const t of ["mousemove", "mousedown", "mouseup"]) window.addEventListener(t, on_mouse, true);
-    /* over a page of the Web Browser (host.js) the visitor's own pointer is
-     * seen, Kestrel's waits in the corner; a drag goes on over pages */
-    window.addEventListener("mouseover", e => {
-        if (e.target.nodeName === "IFRAME" && at && !e.buttons) at = { x: 1, y: 1 }, report();
-    }, true);
-    window.addEventListener("mousedown", () => {
-        document.documentElement.classList.add("drag");
-        if (document.activeElement && document.activeElement.nodeName === "IFRAME") document.activeElement.blur(), window.focus();
-    }, true);
-    for (const t of ["mouseup", "mousemove"])
-        window.addEventListener(t, e => { if (!e.buttons) document.documentElement.classList.remove("drag"); }, true);
-    /* host.js: a click at x, y of Kestrel's screen, the pointer back afterwards */
-    self.kestrel_click = (x, y) => {
-        if (!canvas || !at) return;
-        const p = pixel(x, y), t = self.kestrel_tablet;
-        t.report(p.x, p.y, 0), t.report(p.x, p.y, 1), t.report(p.x, p.y, 0);
-        report();
-    };
     /* the emulator captures the pointer on every click; then nobody knows where
      * it is, and there is no need to: the two pointers are at the same place */
     Element.prototype.requestPointerLock = () => Promise.resolve();

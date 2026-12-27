@@ -15,7 +15,3 @@ html.kestrel #vga { width: min(1024px, 100vw, 133.333vh) !important; height: aut
 @media (min-width: 1024px) and (min-height: 768px) and (resolution: 2dppx), (min-width: 1024px) and (min-height: 768px) and (resolution: 3dppx) {
     html.kestrel #vga { image-rendering: pixelated !important; }
 }
-/* the Web Browser's pages (host.js) */
-html.kestrel #kestrel_layer iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; background: #fff; }
-html.kestrel #kestrel_layer iframe[hidden] { display: block; visibility: hidden; }
-html.kestrel.drag #kestrel_layer iframe { pointer-events: none; }

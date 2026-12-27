@@ -6,11 +6,9 @@ Windows-2000-style user interface, a built-in development environment, and a
 space with full speed and no system calls, but only after the OS has *verified*
 that its machine code obeys the isolation rules.
 
-[![Kestrel's desktop in a web browser: the Web Browser, the 3D cube drawn by the graphics card, and a C program compiled and run in the shell](docs/img/web-desktop.png)](https://leoenglert.github.io/Kestrel/)
+[![Kestrel's desktop running in a web browser: the IDE, the 3D cube, and a C program compiled and run in the shell](docs/img/web-desktop.png)](https://leoenglert.github.io/Kestrel/)
 
-<sub>Kestrel running in a browser tab: [try it](https://leoenglert.github.io/Kestrel/).
-Article on screen: [Wikipedia](https://en.wikipedia.org/wiki/Common_kestrel), CC BY-SA 4.0; photo by
-[Andreas Trepte](https://commons.wikimedia.org/wiki/File:Common_kestrel_falco_tinnunculus.jpg), CC BY-SA 2.5.</sub>
+<sub>Kestrel running in a browser tab: [try it](https://leoenglert.github.io/Kestrel/).</sub>
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
@@ -26,9 +24,8 @@ Article on screen: [Wikipedia](https://en.wikipedia.org/wiki/Common_kestrel), CC
 **Try it in your browser:** <https://leoenglert.github.io/Kestrel/>. The whole
 system, its 64-bit kernel included, runs in an emulated PC
 ([v86_64](https://github.com/pmalacho-mit/v86_64)); slower than a real computer,
-with the IDE and a small C compiler (`cc`) instead of GCC. Its Web Browser shows
-pages with your own browser, and 3D programs (`cube`, `k3d-demo`) draw on your graphics
-card through WebGL 2. Build it with `make web`, or on a Mac with `tools/web/from-published.sh` (`tools/web/`).
+with the IDE and a small C compiler (`cc`) instead of GCC, and without the web
+browser. 3D programs (`cube`, `k3d-demo`) draw on your graphics card through WebGL 2. Build it with `make web`, or on a Mac with `tools/web/from-published.sh` (`tools/web/`).
 
 ## Pillars
 

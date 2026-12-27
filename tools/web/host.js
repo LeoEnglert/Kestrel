@@ -1,14 +1,12 @@
-/* What the visitor's browser does for Kestrel's windows (KST-239), loaded
+/* The graphics card of the emulated PC (KST-239), loaded
  * before the emulator like kestrel.js:
  *
  *   3D       programs draw with OpenGL ES 3 (docs/spec/gpu.md). In the web
  *            version kgpu (tools/web/kgpu.c) leaves their commands in the
  *            emulated PC's memory; here they run with WebGL 2, on the real
  *            graphics card.
- *   browser  the Web Browser's window (tools/web/browser.c) sends "nav TAB
- *            URL" the same way: its pages are frames of the visitor's browser.
  *
- * Either is an element over Kestrel's screen, cut to where the window shows:
+ * The picture is an element over Kestrel's screen, cut to where the window shows:
  * kgpu fills the window with a pattern (its mark, x / 8, y / 8), and whatever
  * covers the pattern on the screen covers the element. */
 (() => {
@@ -48,7 +46,7 @@
             this.data = new Uint8Array(1 << 16), this.len = 0; /* commands not run yet */
             this.x = this.y = 0, this.clip = null;
             this.frames = 0;
-            this.browser = null, this.gl = null;
+            this.gl = null;
         }
         hdr() { return new Uint32Array(wasm.buffer, this.at, 12); }
 
@@ -94,14 +92,6 @@
                 this.clip = null;
                 return;
             }
-            /* the Web Browser: its words are a "shader" of a number no shader has */
-            if (op === OP.ShaderSource && a.w[a.i] === 0xFFFFFFFF) {
-                a.int();
-                this.browser = this.browser || new Browser(this);
-                this.browser.command(a.string());
-                return;
-            }
-            if (op === OP.GetString && this.browser) return this.reply(1, bytes(this.browser.status()));
             /* the runtime's first question, before anybody knows what the window is for */
             if (op === OP.GetString && !this.gl) return this.reply(...renderer(a.int()));
             const f = GL[op];
@@ -214,7 +204,6 @@
         }
         show(rects) {
             if (!this.el) return;
-            this.spot = rects.length ? [rects[0][0] + rects[0][2] >> 1, rects[0][1] + rects[0][3] >> 1] : null;
             /* a scaled screen is smoothed: the pattern shines a pixel into what is beside it */
             const e = Number.isInteger(scale) ? 0 : 1 / scale;
             const clip = rects.map(([a, b, c, d]) => `M${a - e} ${b - e}H${c + e}V${d + e}H${a - e}Z`).join("");
@@ -383,104 +372,6 @@
         indices(g, a, c, o => g.drawElementsInstanced(m, n, t, o, a.int()));
     });
 
-    /* ---- the Web Browser's pages --------------------------------------------- */
-    /* well-known sites that do not let themselves be shown in another page */
-    const REFUSE = /(^|\.)(google\.[a-z.]+|youtube\.com|github\.com|duckduckgo\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|reddit\.com|amazon\.[a-z.]+|linkedin\.com|netflix\.com|stackoverflow\.com|developer\.mozilla\.org|kernel\.org|gnu\.org|apple\.com|microsoft\.com|openai\.com|claude\.ai|paypal\.com|brave\.com|mojeek\.com)$/;
-    const local = (page, q) => new URL("browser/" + page + (q ? "?" + new URLSearchParams(q) : ""), location.href).href;
-    /* the address of the frame for an address of the Web Browser, or null */
-    function frame_url(url) {
-        let u;
-        try { u = new URL(url); } catch (e) { return null; }
-        if (u.protocol === "kestrel:") return local("home.html");
-        if (!/^https?:$/.test(u.protocol)) return null;
-        const wiki = /^(?:([a-z-]+)\.)?(?:m\.)?wikipedia\.org$/.exec(u.hostname);
-        if (wiki) {
-            let page = u.pathname.replace(/^\/wiki\/|^\/w\/index\.php$|^\//, "");
-            try { page = decodeURIComponent(page); } catch (e) { /* as it is */ }
-            return local("wiki.html", { lang: wiki[1] || "en", page, q: u.searchParams.get("search") || "" });
-        }
-        const video = /(^|\.)youtube\.com$/.test(u.hostname) && u.searchParams.get("v");
-        if (video) return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(video);
-        if (REFUSE.test(u.hostname)) return local("refused.html", { url });
-        if (u.protocol === "http:" && location.protocol === "https:") u.protocol = "https:"; /* a page over https shows no http */
-        return u.href;
-    }
-    /* one tab: its frame, and the addresses it was sent to. Links inside a
-     * site move the frame unseen (another site's page tells nobody where it
-     * is); Back then returns to the address known last. */
-    class Tab {
-        constructor(box) { this.box = box, this.list = [], this.pos = -1, this.wandered = false, this.loading = false, this.title = "", this.frame = null; }
-        url() { return this.list[this.pos] || ""; }
-        nav(url) {
-            if (!frame_url(url)) return;
-            this.list.length = this.pos + 1;
-            this.list.push(url), this.pos++;
-            this.load();
-        }
-        load() {
-            const src = frame_url(this.url()), hidden = this.frame && this.frame.hidden;
-            const keys = this.frame && document.activeElement === this.frame;
-            if (this.frame) this.frame.remove(); /* a new frame: nothing piles up in the visitor's own history */
-            const f = this.frame = document.createElement("iframe");
-            f.hidden = !!hidden;
-            /* a page of this very site must not reach out of its frame */
-            f.setAttribute("sandbox", "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" +
-                (new URL(src).origin === location.origin ? "" : " allow-same-origin"));
-            f.referrerPolicy = src.includes("youtube-nocookie") ? "strict-origin-when-cross-origin" : "no-referrer";
-            f.allow = "fullscreen";
-            this.loading = true, this.wandered = false, this.title = "";
-            let first = true;
-            f.addEventListener("load", () => { if (first) first = this.loading = false; else this.wandered = true; });
-            f.src = src;
-            this.box.appendChild(f);
-            if (keys) f.focus();
-        }
-        back() { if (this.wandered) this.load(); else if (this.pos > 0) this.pos--, this.load(); }
-        forward() { if (this.pos + 1 < this.list.length) this.pos++, this.load(); }
-        refresh() { if (this.pos >= 0) this.load(); }
-        close() { if (this.frame) this.frame.remove(); }
-    }
-    class Browser {
-        constructor(ctx) {
-            this.tabs = new Map(), this.cur = 0;
-            ctx.element(this.box = document.createElement("div"));
-        }
-        command(s) {
-            const [, verb, rest] = /^(\w+) ?([^]*)$/.exec(s) || [];
-            if (verb === "outside") { if (/^https?:/.test(rest)) window.open(rest, "_blank", "noopener"); return; }
-            const [, num, arg] = /^(\d+) ?([^]*)$/.exec(rest || "") || [], id = +num;
-            if (!id) return;
-            if (verb === "nav" && !this.tabs.has(id)) this.tabs.set(id, new Tab(this.box));
-            const t = this.tabs.get(id);
-            if (!t) return;
-            if (verb === "close") t.close(), this.tabs.delete(id);
-            else if (["nav", "back", "forward", "refresh"].includes(verb)) t[verb](arg);
-            if (verb === "nav" || verb === "show") {
-                this.cur = id;
-                for (const [i, x] of this.tabs) if (x.frame) x.frame.hidden = i !== id;
-            }
-        }
-        status() {
-            const t = this.tabs.get(this.cur);
-            if (!t) return "0 0 0 0 0\n\n";
-            const host = /^https?:\/\/(?:www\.)?([^/?#]+)/.exec(t.url()), title = t.title || (host ? host[1] : "");
-            const line = s => s.replace(/[\0-\x1f]/g, " ");
-            return `${this.cur} ${+t.loading} ${+(t.wandered || t.pos > 0)} ${+(t.pos + 1 < t.list.length)} ${+!frame_url(t.url()).startsWith(local(""))} ${t.pos}.${t.list.length}.${t.title.length}\n` +
-                line(t.url()) + "\n" + line(title).slice(0, 100);
-        }
-    }
-    /* Kestrel's own pages (browser/page.js) say where to go, and their titles */
-    window.addEventListener("message", e => {
-        const m = e.data;
-        if (!m || typeof m !== "object" || !m.kestrel) return;
-        for (const c of all.values())
-            for (const t of c.browser ? c.browser.tabs.values() : [])
-                if (t.frame && t.frame.contentWindow === e.source && !t.wandered && frame_url(t.url()).startsWith(local(""))) {
-                    if (m.kestrel === "nav" && /^(https?|kestrel):/.test(m.url) && m.url.length < 2000) t.nav(m.url);
-                    else if (m.kestrel === "title") t.title = String(m.title);
-                }
-    });
-
     /* ---- the screen ------------------------------------------------------------ */
     let screen = null, fresh = false; /* what the emulator painted last */
     const put = CanvasRenderingContext2D.prototype.putImageData;
@@ -553,12 +444,6 @@
         if (!had && all.size) pump(), draw();
     }, 100);
 
-    /* a click into a page raises its window, as a click into any window */
-    window.addEventListener("blur", () => setTimeout(() => {
-        for (const c of all.values())
-            if (c.browser && c.spot && c.browser.box.contains(document.activeElement)) self.kestrel_click(c.x + c.spot[0], c.y + c.spot[1]);
-    }));
     /* for a look from the developer tools: kestrel_host() */
-    self.kestrel_host = () => [...all.values()].map(c => ({ x: c.x, y: c.y, w: c.w, h: c.h, frames: c.frames, clip: c.clip,
-        pages: c.browser && [...c.browser.tabs.values()].map(t => ({ url: t.url(), src: t.frame && t.frame.src, title: t.title })) }));
+    self.kestrel_host = () => [...all.values()].map(c => ({ x: c.x, y: c.y, w: c.w, h: c.h, frames: c.frames, clip: c.clip }));
 })();
