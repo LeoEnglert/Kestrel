@@ -11,14 +11,18 @@
 # (IDE), Bochs graphics, PS/2 keyboard and mouse.
 #
 # The web disk is the VM's system without what is too big for a page or of no
-# use there (the web browser, GCC and its SDK, the sources, Mesa and the 3D
-# programs: the emulated PC has no graphics card) and without anybody's files: no users, logs or saved permissions (a fresh
-# system: "user", an administrator without password). It is served in 1 MiB
+# use there (WebKit, GCC and its SDK, the sources, Mesa) and without anybody's
+# files: no users, logs or saved permissions (a fresh system: "user", an
+# administrator without password). It is served in 1 MiB
 # zstd parts (GitHub Pages refuses files over 100 MB); the page fetches only
 # the parts Kestrel reads.
 #
 # cc: GCC is too big and too slow for an emulated PC, so the web disk gets the
 # small C compiler (cc and wcc from ports/wcc, make web-cc) with its SDK.
+#
+# The Web Browser and 3D programs use the visitor's browser and graphics card
+# (host.js, browser.c, kgpu.c), so that they are fast in an emulated PC too.
+#
 # Every program is verified here already (mkstore.c), and the page makes the
 # visitor's signing key (kestrel.js).
 set -eu
@@ -33,7 +37,7 @@ CC_WEB=$OUT/cc
 PATH=$PATH:/opt/homebrew/opt/e2fsprogs/sbin:/usr/local/opt/e2fsprogs/sbin # macOS
 
 [ -d "$VM/root/system" ] && [ -f "$VM/bzImage" ] || { echo "build-web: run make web (or tools/web/from-published.sh) first" >&2; exit 1; }
-[ -f "$CC_WEB/wcc.kxe" ] && [ -d "$CC_WEB/sdk/c" ] || { echo "build-web: run make web-cc (or tools/web/web-cc.sh) first" >&2; exit 1; }
+[ -f "$CC_WEB/wcc.kxe" ] && [ -f "$CC_WEB/browser.kxe" ] && [ -f "$CC_WEB/kgpu" ] && [ -d "$CC_WEB/sdk/c" ] || { echo "build-web: run make web-cc (or tools/web/web-cc.sh) first" >&2; exit 1; }
 
 # ---- v86_64, pinned ---------------------------------------------------------
 V86_COMMIT=382031f00fbb08429e47bcb0ed1a25d24a39393c
@@ -83,7 +87,10 @@ rsync -aH \
     --exclude=/system/programs/cube.kxe --exclude=/system/programs/k3d-demo.kxe \
     "$VM/root/" "$STAGE/"
 mkdir -p "$STAGE/system/sdk" "$STAGE/system/src"
-cp "$CC_WEB/cc.kxe" "$CC_WEB/wcc.kxe" "$STAGE/system/programs/"
+cp "$CC_WEB"/*.kxe "$STAGE/system/programs/"
+mkdir -p "$STAGE/system/lib/gpu/bin"
+cp "$CC_WEB/kgpu" "$STAGE/system/lib/gpu/bin/kgpu"
+chmod 755 "$STAGE/system/lib/gpu/bin/kgpu"
 cp -r "$CC_WEB/sdk/." "$STAGE/system/sdk/"
 # nothing about the build machine on a public page: the runtime's debug
 # information names the folder it was built in (its symbols stay, for crash
@@ -121,7 +128,9 @@ cp "$VM/bzImage" "$SITE/v86/images/bzImage"
 cp -r "$CACHE/build" "$CACHE/bios" "$SITE/v86/"
 cp -r "$CACHE/app/." "$SITE/v86/"
 # Kestrel's part of the emulator's page: pointer, keyboard, signing key, look
-cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
+cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/host.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
+cp -r "$ROOT/tools/web/browser" "$SITE/v86/browser"
+python3 "$ROOT/tools/web/mkops.py" "$ROOT/sdk/gl/kgl_ops.h" > "$SITE/v86/kgl_ops.js"
 python3 "$ROOT/tools/web/mkpage.py" "$SITE/v86/index.html"
 mkdir -p "$SITE/v86/profiles"
 cat > "$SITE/v86/profiles/index.json" <<EOF
@@ -133,7 +142,7 @@ cat > "$SITE/v86/profiles/kestrel.json" <<EOF
     "id": "kestrel",
     "name": "Kestrel OS",
     "os": { "family": "Linux", "distro": "kestrel", "version": "web", "arch": "x86_64", "ui": "graphical" },
-    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc) and the Kestrel IDE; the web version leaves out the web browser, GCC and the sources. What you do here stays in this tab.",
+    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc), the Kestrel IDE, a web browser and 3D programs. What you do here stays in this tab.",
     "homepage": "https://github.com/LeoEnglert/Kestrel",
     "icon": { "text": "K", "color": "#0a246a" },
     "machine": { "memory_mb": 1024, "vram_mb": 16, "acpi": true, "floppy_drives": false,

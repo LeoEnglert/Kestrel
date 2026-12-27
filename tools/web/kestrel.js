@@ -8,8 +8,10 @@
  *             the pointer's position in Kestrel is kept, movements go out in
  *             small steps, and entering the screen first pushes the pointer
  *             into the corner, so both pointers are always at the same place.
- *   keyboard  Kestrel's keyboard is German. The character a key makes on the
- *             visitor's keyboard is typed with the German key that makes it.
+ *   keyboard  Kestrel's layout is English (US) for visitors whose browser is
+ *             in English, else German. The character a key makes on the
+ *             visitor's own keyboard is typed with the key that makes it in
+ *             Kestrel's layout, so any keyboard types what is on its keys.
  *   sign key  programs are signed with an RSA-3072 key; to make one in the
  *             emulator takes about a minute. The visitor's browser makes it
  *             in a moment, new on every visit, and it is put on the disk
@@ -69,28 +71,67 @@
     }
     window.addEventListener("mousemove", on_mouse, true);
     window.addEventListener("mousedown", on_mouse, true);
+    /* over a page of the Web Browser (host.js) the visitor's own pointer is
+     * seen, Kestrel's waits in the corner; a drag goes on over pages */
+    window.addEventListener("mouseover", e => {
+        if (e.target.nodeName === "IFRAME" && at && !e.buttons) push(canvas.width - 1 - at.x, canvas.height - 1 - at.y), at = { x: canvas.width - 1, y: canvas.height - 1 };
+    }, true);
+    window.addEventListener("mousedown", e => {
+        if (own.has(e)) return;
+        document.documentElement.classList.add("drag");
+        if (document.activeElement && document.activeElement.nodeName === "IFRAME") document.activeElement.blur(), window.focus();
+    }, true);
+    for (const t of ["mouseup", "mousemove"])
+        window.addEventListener(t, e => { if (!own.has(e) && !e.buttons) document.documentElement.classList.remove("drag"); }, true);
+    /* host.js: a click at x, y of Kestrel's screen, the pointer back afterwards */
+    self.kestrel_click = (x, y) => {
+        if (!canvas || !at) return;
+        push(x - at.x, y - at.y);
+        send("mousedown", { button: 0, buttons: 1 }, 1);
+        send("mouseup", { button: 0 }, 1);
+        push(at.x - x, at.y - y);
+    };
     /* the emulator captures the pointer on every click; then nobody knows where
      * it is, and there is no need to: the two pointers are at the same place */
     Element.prototype.requestPointerLock = () => Promise.resolve();
 
     /* ---- keyboard ------------------------------------------------------- */
-    /* character -> [key, level]: runtime/platform/keymap.c, LAYOUT_DE */
-    const S = 1, G = 2, DE = new Map([[" ", ["Space", 0]]]);
+    const LAYOUT = /^en\b/i.test(navigator.language || "") ? "us" : "de";
+    /* character -> [key, level]: runtime/platform/keymap.c */
+    const S = 1, G = 2, KEYS = new Map([[" ", ["Space", 0]]]);
     const row = (codes, levels) => levels.forEach((chars, level) =>
-        [...chars].forEach((c, i) => { if (c !== "\0") DE.set(c, [codes[i], level]); }));
-    row([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => "Digit" + n), ["1234567890", "!\"§$%&/()=", "\0²³\0\0\0{[]}"]);
-    row(["Minus", "BracketRight", "Backslash", "IntlBackslash", "Comma", "Period", "Slash"],
-        ["ß+#<,.-", "?*'>;:_", "\\~\0|\0\0\0"]);
-    row(["BracketLeft", "Semicolon", "Quote", "Backquote"], ["üöä\0", "ÜÖÄ°"]);
-    for (const c of "abcdefghijklmnopqrstuvwxyz") {
-        const code = "Key" + (c === "y" ? "Z" : c === "z" ? "Y" : c.toUpperCase());
-        DE.set(c, [code, 0]), DE.set(c.toUpperCase(), [code, S]);
+        [...chars].forEach((c, i) => { if (c !== "\0") KEYS.set(c, [codes[i], level]); }));
+    const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => "Digit" + n);
+    if (LAYOUT === "us") {
+        row(DIGITS, ["1234567890", "!@#$%^&*()"]);
+        row(["Backquote", "Minus", "Equal", "BracketLeft", "BracketRight", "Backslash", "Semicolon", "Quote", "Comma", "Period", "Slash"],
+            ["`-=[]\\;',./", "~_+{}|:\"<>?"]);
+    } else {
+        row(DIGITS, ["1234567890", "!\"§$%&/()=", "\0²³\0\0\0{[]}"]);
+        row(["Minus", "BracketRight", "Backslash", "IntlBackslash", "Comma", "Period", "Slash"],
+            ["ß+#<,.-", "?*'>;:_", "\\~\0|\0\0\0"]);
+        row(["BracketLeft", "Semicolon", "Quote", "Backquote"], ["üöä\0", "ÜÖÄ°"]);
+        KEYS.set("@", ["KeyQ", G]), KEYS.set("€", ["KeyE", G]), KEYS.set("µ", ["KeyM", G]);
     }
-    DE.set("@", ["KeyQ", G]), DE.set("€", ["KeyE", G]), DE.set("µ", ["KeyM", G]);
-    /* dead keys: with a space after them they are the character itself */
-    const DEAD = new Map([["^", ["Backquote", 0]], ["`", ["Equal", S]], ["´", ["Equal", 0]]]);
+    for (const c of "abcdefghijklmnopqrstuvwxyz") {
+        const code = "Key" + (LAYOUT === "us" ? c : c === "y" ? "z" : c === "z" ? "y" : c).toUpperCase();
+        KEYS.set(c, [code, 0]), KEYS.set(c.toUpperCase(), [code, S]);
+    }
+    /* dead keys (German): with a space after them they are the character itself */
+    const DEAD = new Map(LAYOUT === "us" ? [] : [["^", ["Backquote", 0]], ["`", ["Equal", S]], ["´", ["Equal", 0]]]);
     /* accented letters: the dead key, then the letter */
     const ACCENT = { "\u0302": "^", "\u0300": "`", "\u0301": "´" };
+
+    /* Kestrel is told at its start (what follows "--" on the kernel's command
+     * line are init's options, and init is /system/kestrel) */
+    const page_fetch = self.fetch;
+    self.fetch = async function (url, ...rest) {
+        const r = await page_fetch.call(self, url, ...rest);
+        if (LAYOUT === "de" || !/\/profiles\/kestrel\.json$/.test(String(url && url.url || url).split("?")[0]) || !r.ok) return r;
+        const profile = await r.json();
+        profile.cmdline += " -- --kbd " + LAYOUT;
+        return new Response(JSON.stringify(profile), { headers: { "content-type": "application/json" } });
+    };
 
     const MODS = new Set(["ShiftLeft", "ShiftRight", "AltRight"]);
     const held = new Map();      /* the visitor's keys: code -> the key pressed in Kestrel */
@@ -147,9 +188,9 @@
             /* a character to type, or a key pressed with Ctrl, Alt or Cmd? Option
              * on a Mac makes characters too (Option+L is @ on a German one) */
             const text = altgr || !(e.ctrlKey || e.metaKey || e.altKey) ||
-                         (e.altKey && !e.ctrlKey && !e.metaKey && DE.has(c) && !/[a-z0-9 ]/i.test(c));
+                         (e.altKey && !e.ctrlKey && !e.metaKey && KEYS.has(c) && !/[a-z0-9 ]/i.test(c));
             if (!text) {
-                const code = DE.has(c) ? DE.get(c)[0] : e.code;
+                const code = KEYS.has(c) ? KEYS.get(c)[0] : e.code;
                 held.set(e.code, code);
                 key(code, true, e.repeat);
                 return;
@@ -157,15 +198,15 @@
             for (const k of ["AltLeft", "ControlLeft"]) /* they made the character: Kestrel sees it alone */
                 if ((e.altKey || altgr) && held.get(k)) key(k, false), held.set(k, null);
             const base = [...c.normalize("NFD")];
-            if (DE.has(c)) {
-                const [code, l] = DE.get(c);
+            if (KEYS.has(c)) {
+                const [code, l] = KEYS.get(c);
                 level(l);
                 held.set(e.code, code);
                 key(code, true, e.repeat);
             } else {
                 held.set(e.code, null);
-                if (DEAD.has(c)) tap(DEAD.get(c)), tap(DE.get(" "));
-                else if (base.length === 2 && ACCENT[base[1]] && DE.has(base[0])) tap(DEAD.get(ACCENT[base[1]])), tap(DE.get(base[0]));
+                if (DEAD.has(c)) tap(DEAD.get(c)), tap(KEYS.get(" "));
+                else if (base.length === 2 && DEAD.has(ACCENT[base[1]]) && KEYS.has(base[0])) tap(DEAD.get(ACCENT[base[1]])), tap(KEYS.get(base[0]));
             }
             user_mods();
             return;

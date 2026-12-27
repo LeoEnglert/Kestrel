@@ -1,8 +1,11 @@
 #!/bin/sh
 # The C compiler of the web version, without the Linux toolchain (macOS): cc
 # and wcc (ports/wcc) and their SDK, built with Zig (its clang and wasi-libc).
+# Also the web version's own programs: its Web Browser (browser.c), the 3D
+# demos (their frames stay in the page: KGL_WEB) and kgpu, their graphics card.
 # On Linux `make web-cc` builds the same with the WASI toolchain.
-#   -> build/web/cc/{cc,wcc}.kxe, build/web/cc/sdk/{c,examples}
+#   -> build/web/cc/{cc,wcc,browser,cube,k3d-demo}.kxe, build/web/cc/kgpu,
+#      build/web/cc/sdk/{c,examples}
 set -eu
 cd "$(dirname "$0")/../.."
 command -v zig >/dev/null || { echo "web-cc: missing zig (brew install zig)" >&2; exit 1; }
@@ -49,6 +52,11 @@ W="-w -std=c11 -D_DEFAULT_SOURCE -DXCC_TARGET_ARCH=XCC_ARCH_WASM -DNDEBUG -I$SRC
         "$SRC"/src/util/table.c "$SRC"/src/cpp/preprocessor.c "$SRC"/src/cpp/pp_parser.c "$SRC"/src/cpp/macro.c; do
         echo "zig cc $T -Isdk/wasi/include $W -c $f -o $OBJ/w_$(basename "$f" .c).o"
     done
+    G="zig cc $T -Isdk/wasi/include -Isdk/gl/include -Isdk/gl -Isdk/k3d -Iports/stb -idirafter sdk/include -DKGL_WEB -w"
+    echo "zig cc $T -Isdk/wasi/include -idirafter sdk/include -Wall -Wextra -Werror -c tools/web/browser.c -o $OBJ/browser.o"
+    for f in sdk/gl/kgl.c sdk/k3d/k3d.c programs/cube/cube.c; do echo "$G -c $f -o $OBJ/$(basename "$f" .c).o"; done
+    echo "$G -c programs/k3d-demo/main.c -o $OBJ/k3d-demo.o"
+    echo "zig cc -target x86_64-linux-musl -static -O2 -s -Wall -Wextra -Werror -I. tools/web/kgpu.c -o $OUT/kgpu"
 } | tr '\n' '\0' | xargs -0 -P 8 -n 1 sh -c
 CRT=$OBJ/k_kestrel_crt.o
 mv "$CRT" "$OBJ/crt.o"
@@ -56,7 +64,10 @@ zig ar rcs "$OBJ/libk.a" "$OBJ"/k_*.o
 L="-s -Wl,-z,stack-size=1048576 -Wl,--import-symbols $OBJ/crt.o $OBJ/libk.a -lwasi-emulated-signal"
 zig cc $T "$OBJ/cc.o" $L -o "$OBJ/cc.wasm"
 zig cc $T "$OBJ"/w_*.o $L -o "$OBJ/wcc.wasm"
-for p in cc wcc; do "$OBJ/kestrel-iso" -n $p -o "$OUT/$p.kxe" "$OBJ/$p.wasm"; done
+zig cc $T "$OBJ/browser.o" $L -o "$OBJ/browser.wasm"
+zig cc $T "$OBJ/cube.o" "$OBJ/kgl.o" $L -o "$OBJ/cube.wasm"
+zig cc $T "$OBJ/k3d-demo.o" "$OBJ/k3d.o" "$OBJ/kgl.o" $L -o "$OBJ/k3d-demo.wasm"
+for p in cc wcc browser cube k3d-demo; do "$OBJ/kestrel-iso" -n $p -o "$OUT/$p.kxe" "$OBJ/$p.wasm"; done
 
 # the SDK tree, as ports/wcc/port.mk lays it out
 S=$OUT/sdk
@@ -67,4 +78,4 @@ cp sdk/include/ui.h sdk/include/kestrel_ui.h "$S/c/include/"
 cp sdk/c/doc/libc.txt "$S/c/doc/"
 cp sdk/c/examples/* "$S/examples/"
 rm -rf "$OBJ"
-echo "web-cc: $OUT (cc, wcc, sdk)"
+echo "web-cc: $OUT (cc, wcc, browser, cube, k3d-demo, kgpu, sdk)"

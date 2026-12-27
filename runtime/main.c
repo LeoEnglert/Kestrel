@@ -65,7 +65,7 @@ static void usage(void) {
 }
 
 static bool parse_args(int argc, char **argv, options *o) {
-    *o = (options){1024, 768, false, true, false, NULL, NULL, ".", "de", -1, -1, true, false};
+    *o = (options){1024, 768, false, true, false, NULL, NULL, ".", NULL, -1, -1, true, false}; /* kbd NULL: the saved one, or German */
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         const char *v = i + 1 < argc ? argv[i + 1] : NULL;
