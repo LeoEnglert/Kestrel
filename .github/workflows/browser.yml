@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # with pipefail
+
 concurrency:
   group: browser-${{ github.ref }}
   cancel-in-progress: true
@@ -31,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine
-        run: tools/web/webkit-machine.sh
+        run: tools/web/webkit-machine.sh 2>&1 | tee /tmp/step.log
       # the key: the toolchain's files. After a change to the recipe of a
       # library that is built already, count the 1 up (everywhere)
       - name: What is built already
@@ -41,15 +45,21 @@ jobs:
           key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-
       - name: Toolchain
-        run: tools/web/webkit.sh tools
+        run: tools/web/webkit.sh tools 2>&1 | tee /tmp/step.log
       - name: Libraries
-        run: tools/web/webkit.sh libs
+        run: tools/web/webkit.sh libs 2>&1 | tee /tmp/step.log
       - name: Keep what is built
         if: success() || failure()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build
           key: libs-1-${{ hashFiles('tools/kcc/**', 'tools/wasi/**', 'sdk/wasi/**', 'tools/debian/native/**', 'tools/debian/env.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Why it failed
+        if: failure()
+        run: |
+          # the end of the failed step as a note on the run's page
+          text=$(tail -c 3500 /tmp/step.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=The end of the failed step::$text"
       - name: Logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine
-        run: tools/web/webkit-machine.sh
+        run: tools/web/webkit-machine.sh 2>&1 | tee /tmp/step.log
       - name: Libraries
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -93,7 +103,8 @@ jobs:
           (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
           watch=$!
           code=0
-          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          timeout -k 60 315m tools/web/webkit.sh webkit > /tmp/step.log 2>&1 || code=$?
+          tail -n 40 /tmp/step.log
           kill $watch
           ccache -s
           df -h .
@@ -108,7 +119,7 @@ jobs:
           key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-1
       - name: Pack
         if: steps.build.outputs.done == 'true'
-        run: tools/web/webkit.sh pack
+        run: tools/web/webkit.sh pack 2>&1 | tee /tmp/step.log
       - name: The browser
         if: steps.build.outputs.done == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -118,6 +129,12 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
+      - name: Why it failed
+        if: failure()
+        run: |
+          # the end of the failed step as a note on the run's page
+          text=$(tail -c 3500 /tmp/step.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=The end of the failed step::$text"
       - name: Logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -138,7 +155,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine
-        run: tools/web/webkit-machine.sh
+        run: tools/web/webkit-machine.sh 2>&1 | tee /tmp/step.log
       - name: Libraries
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -159,7 +176,8 @@ jobs:
           (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
           watch=$!
           code=0
-          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          timeout -k 60 315m tools/web/webkit.sh webkit > /tmp/step.log 2>&1 || code=$?
+          tail -n 40 /tmp/step.log
           kill $watch
           ccache -s
           df -h .
@@ -174,7 +192,7 @@ jobs:
           key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-2
       - name: Pack
         if: steps.build.outputs.done == 'true'
-        run: tools/web/webkit.sh pack
+        run: tools/web/webkit.sh pack 2>&1 | tee /tmp/step.log
       - name: The browser
         if: steps.build.outputs.done == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -184,6 +202,12 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
+      - name: Why it failed
+        if: failure()
+        run: |
+          # the end of the failed step as a note on the run's page
+          text=$(tail -c 3500 /tmp/step.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=The end of the failed step::$text"
       - name: Logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -204,7 +228,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine
-        run: tools/web/webkit-machine.sh
+        run: tools/web/webkit-machine.sh 2>&1 | tee /tmp/step.log
       - name: Libraries
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -225,7 +249,8 @@ jobs:
           (while sleep 300; do tail -n 1 "$log" | cut -c1-150; done) &
           watch=$!
           code=0
-          timeout -k 60 315m tools/web/webkit.sh webkit || code=$?
+          timeout -k 60 315m tools/web/webkit.sh webkit > /tmp/step.log 2>&1 || code=$?
+          tail -n 40 /tmp/step.log
           kill $watch
           ccache -s
           df -h .
@@ -240,7 +265,7 @@ jobs:
           key: ccache-1-${{ github.run_id }}-${{ github.run_attempt }}-3
       - name: Pack
         if: steps.build.outputs.done == 'true'
-        run: tools/web/webkit.sh pack
+        run: tools/web/webkit.sh pack 2>&1 | tee /tmp/step.log
       - name: The browser
         if: steps.build.outputs.done == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -250,6 +275,12 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
+      - name: Why it failed
+        if: failure()
+        run: |
+          # the end of the failed step as a note on the run's page
+          text=$(tail -c 3500 /tmp/step.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=The end of the failed step::$text"
       - name: Logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
