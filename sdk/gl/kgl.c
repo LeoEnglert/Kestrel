@@ -221,26 +221,56 @@ static void kgl_hook_PixelStorei(GLenum pname, GLint v)
 #include "kgl_gen.inc"
 
 /* ---- the context */
+#ifdef KGL_WEB
+static int painted; /* the canvas has the pattern (kgl_present) */
+#endif
 int kgl_open(int win, int id, int w, int h)
 {
     if (ctx >= 0) kgl_close();
     int r = k_gpu_open(win, id, w, h);
     if (r < 0) return r;
     ctx = r;
+#ifdef KGL_WEB
+    painted = 0;
+#endif
     return 0;
 }
 
+#ifdef KGL_WEB
+/* The web version (tools/web/kgpu.c): the picture is never in this computer,
+ * the canvas holds a pattern that marks its place. Only a new size needs it
+ * painted again; else a frame is just a word to kgpu. */
+int kgl_present(void)
+{
+    if (ctx < 0) return -1;
+    if (!painted) {
+        flush();
+        painted = 1;
+        return k_gpu_present(ctx);
+    }
+    uint64_t *w = kgl_begin(KGL_OP_GetString, 1);
+    *w++ = 0xFFFFFFFFu; /* KGL_WEB_PRESENT */
+    kgl_end(w);
+    int n = k_gpu_call(ctx, buf, (int)(used * 8), small_reply, sizeof small_reply);
+    used = 0;
+    return n < 0 ? n : 0;
+}
+#else
 int kgl_present(void)
 {
     if (ctx < 0) return -1;
     flush();
     return k_gpu_present(ctx);
 }
+#endif
 
 int kgl_resize(int w, int h)
 {
     if (ctx < 0) return -1;
     flush();
+#ifdef KGL_WEB
+    painted = 0;
+#endif
     return k_gpu_resize(ctx, w, h);
 }
 

@@ -613,6 +613,9 @@ int k3d_frame(void) {
         render();
         kgl_present();
         K.frames++;
+        /* cleared before the wait: what is pressed during it counts for the next frame */
+        memset(K.hit, 0, sizeof K.hit);
+        K.clicks = 0, K.wheel = 0;
         if (K.limit > 0) { /* wait for the next frame's time, taking events meanwhile */
             int64_t due = K.last_frame + 1000 / K.limit;
             while ((now = k_now_ms()) < due)
@@ -620,8 +623,6 @@ int k3d_frame(void) {
         }
         now = k_now_ms();
     }
-    memset(K.hit, 0, sizeof K.hit);
-    K.clicks = 0, K.wheel = 0;
     if (!events(0)) { k3d_close(); return 0; }
     K.dt = K.last_frame ? (float)(now - K.last_frame) / 1000.0f : 0;
     if (K.dt > 0.25f) K.dt = 0.25f; /* after a pause: no huge jumps */

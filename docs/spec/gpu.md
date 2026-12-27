@@ -86,6 +86,19 @@ KESTREL_GPU=off make vm              # the plain VGA card: llvmpipe
 what the guest's GPU drew with the host's GPU. `tools/vm/smoke.py` uses
 `KESTREL_GPU=1` for the same card without a window.
 
+## The web version
+
+The emulated PC of the web version (`tools/web/`) has no graphics card, but the
+visitor's browser does. There kgpu is `tools/web/kgpu.c`: it speaks the same
+protocol and puts the records into a 2 MiB page of memory, which the web page
+(`tools/web/host.js`) finds, reads and runs with WebGL 2. The picture stays in
+the page, over Kestrel's screen; the canvas holds a pattern (the window's mark
+and each place in it), so the page sees where the picture shows and what covers
+it. Programs built with `KGL_WEB` (`make web-cc`) have the pattern painted only
+once per size; others work too, with a copy per frame. WebGL 2 has no mapped
+reads and not every ES 3.0 call is carried over: `host.js` names what it does
+not know in the browser's console.
+
 ## Not yet
 
 - Intel GPUs (iris needs Mesa's OpenCL toolchain).

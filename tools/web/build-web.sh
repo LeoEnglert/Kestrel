@@ -1,8 +1,9 @@
 #!/bin/sh
 # Kestrel in the web browser (KST-239): the site for GitHub Pages.
 #
-#   make vm                  # first: build/vm/root, build/vm/bzImage
-#   tools/web/build-web.sh   # -> build/web/site (open it with tools/web/serve.sh)
+#   make web                     # build/vm/root, build/vm/bzImage, build/web/cc, then this
+#   tools/web/from-published.sh  # or, on a Mac: the same from the published site
+#   tools/web/build-web.sh       # -> build/web/site (open it with tools/web/serve.sh)
 #
 # The machine is v86_64 (https://github.com/pmalacho-mit/v86_64, BSD-2-Clause),
 # a 64-bit x86 PC emulated in WebAssembly; its files are fetched once, pinned
@@ -10,11 +11,20 @@
 # (IDE), Bochs graphics, PS/2 keyboard and mouse.
 #
 # The web disk is the VM's system without what is too big for a page or of no
-# use there (the web browser, GCC, the SDK and sources, Mesa: no 3D in v86) and
-# without anybody's files: no users, logs or saved permissions (a fresh
-# system: "user", an administrator without password). It is served in 1 MiB
+# use there (WebKit, GCC and its SDK, the sources, Mesa) and without anybody's
+# files: no users, logs or saved permissions (a fresh system: "user", an
+# administrator without password). It is served in 1 MiB
 # zstd parts (GitHub Pages refuses files over 100 MB); the page fetches only
 # the parts Kestrel reads.
+#
+# cc: GCC is too big and too slow for an emulated PC, so the web disk gets the
+# small C compiler (cc and wcc from ports/wcc, make web-cc) with its SDK.
+#
+# The Web Browser and 3D programs use the visitor's browser and graphics card
+# (host.js, browser.c, kgpu.c), so that they are fast in an emulated PC too.
+#
+# Every program is verified here already (mkstore.c), and the page makes the
+# visitor's signing key (kestrel.js).
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 VM=$ROOT/build/vm
@@ -23,20 +33,28 @@ SITE=$OUT/site
 CACHE=$OUT/v86_64
 CHUNK=1048576
 
-[ -d "$VM/root/system" ] && [ -f "$VM/bzImage" ] || { echo "build-web: run make vm first" >&2; exit 1; }
+CC_WEB=$OUT/cc
+PATH=$PATH:/opt/homebrew/opt/e2fsprogs/sbin:/usr/local/opt/e2fsprogs/sbin # macOS
+
+[ -d "$VM/root/system" ] && [ -f "$VM/bzImage" ] || { echo "build-web: run make web (or tools/web/from-published.sh) first" >&2; exit 1; }
+[ -f "$CC_WEB/wcc.kxe" ] && [ -f "$CC_WEB/browser.kxe" ] && [ -f "$CC_WEB/kgpu" ] && [ -d "$CC_WEB/sdk/c" ] || { echo "build-web: run make web-cc (or tools/web/web-cc.sh) first" >&2; exit 1; }
 
 # ---- v86_64, pinned ---------------------------------------------------------
 V86_COMMIT=382031f00fbb08429e47bcb0ed1a25d24a39393c
 V86_PAGES=https://portlandhodl.github.io/v86_64
 V86_RAW=https://raw.githubusercontent.com/pmalacho-mit/v86_64/$V86_COMMIT
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+# upstream's site has only its newest build; the pinned one is then taken from
+# our own published site (same SHA-256)
 fetch() { # URL FILE SHA256
-    if [ ! -f "$2" ] || [ "$(sha256sum "$2" | cut -d' ' -f1)" != "$3" ]; then
-        mkdir -p "$(dirname "$2")"
-        curl -fsSL -o "$2.new" "$1"
-        got=$(sha256sum "$2.new" | cut -d' ' -f1)
-        [ "$got" = "$3" ] || { echo "build-web: $1: SHA-256 $got, expected $3" >&2; rm -f "$2.new"; exit 1; }
-        mv "$2.new" "$2"
+    [ -f "$2" ] && [ "$(sha "$2")" = "$3" ] && return
+    mkdir -p "$(dirname "$2")"
+    if ! curl -fsSL -o "$2.new" "$1" || [ "$(sha "$2.new")" != "$3" ]; then
+        git -C "$ROOT" show "origin/gh-pages:v86/${2#"$CACHE"/}" > "$2.new" 2>/dev/null || true
     fi
+    got=$(sha "$2.new")
+    [ "$got" = "$3" ] || { echo "build-web: $1: SHA-256 $got, expected $3 (nor on origin/gh-pages)" >&2; rm -f "$2.new"; exit 1; }
+    mv "$2.new" "$2"
 }
 fetch $V86_PAGES/build/v86_all.js         "$CACHE/build/v86_all.js"         d84c4279325bc3f4084dad32f985bce60809ae7c49f780d81e63ac96f7e8947c
 fetch $V86_PAGES/build/v86.wasm           "$CACHE/build/v86.wasm"           fc9e655c68eaf8aed50ccf987897bfb211ae793832b498a6d9c6a4733618ad2b
@@ -64,16 +82,37 @@ rsync -aH \
     --exclude='/users/*' --exclude='/programs/*' --exclude='/system/logs/*' --exclude='/system/config/permissions/*' \
     --exclude=/system/config/users --exclude=/system/config/autologin --exclude=/system/config/verified \
     --exclude=/system/programs/make.kxe --exclude=/system/kestrel.new \
+    --exclude=/system/programs/cc.kxe --exclude=/system/programs/as.kxe --exclude=/system/programs/ld.kxe \
+    --exclude=/system/programs/krewrite.kxe --exclude=/system/programs/kxepack.kxe \
+    --exclude=/system/programs/cube.kxe --exclude=/system/programs/k3d-demo.kxe \
     "$VM/root/" "$STAGE/"
 mkdir -p "$STAGE/system/sdk" "$STAGE/system/src"
+cp "$CC_WEB"/*.kxe "$STAGE/system/programs/"
+mkdir -p "$STAGE/system/lib/gpu/bin"
+cp "$CC_WEB/kgpu" "$STAGE/system/lib/gpu/bin/kgpu"
+chmod 755 "$STAGE/system/lib/gpu/bin/kgpu"
+cp -r "$CC_WEB/sdk/." "$STAGE/system/sdk/"
 # nothing about the build machine on a public page: the runtime's debug
 # information names the folder it was built in (its symbols stay, for crash
 # reports); make (no compilers here anyway) names it too
-strip --strip-debug "$STAGE/system/kestrel"
+if grep -qaF .debug_info "$STAGE/system/kestrel"; then strip --strip-debug "$STAGE/system/kestrel"; fi
 if grep -rlaF "$ROOT" "$STAGE" >&2; then
     echo "build-web: the files above name the build folder $ROOT; not publishing them" >&2
     exit 1
 fi
+# every program verified now, not in the emulated PC (ADR-0011; the store is
+# for exactly this runtime file, so after strip)
+mkdir -p "$STAGE/system/config/verified"
+chmod 700 "$STAGE/system/config/verified"
+cc -O2 -w -D_GNU_SOURCE -include "$ROOT/tools/web/macos.h" -I"$ROOT" "$ROOT/tools/web/mkstore.c" \
+    "$ROOT"/verifier/*.c -lpthread -o "$OUT/mkstore"
+"$OUT/mkstore" "$STAGE/system/kestrel" "$STAGE/system/config/verified" "$STAGE"/system/programs/*.kxe
+# room for the signing key the page makes (kestrel.js); without one `sign`
+# makes its own on first use, as always
+mkdir -p "$STAGE/users/user/appdata/sign"
+chmod 700 "$STAGE/users/user/appdata/sign"
+python3 -c 'import sys; sys.stdout.write("KESTREL-WEB-SIGN-KEY".ljust(4096, "\n"))' > "$STAGE/users/user/appdata/sign/key.pem"
+chmod 600 "$STAGE/users/user/appdata/sign/key.pem"
 used=$(du -sm "$STAGE" | cut -f1)
 size=$(( (used * 3 / 2 + 31) / 32 * 32 ))   # room for the user's files; whole MiB parts
 mkdir -p "$SITE/v86/images"
@@ -81,22 +120,18 @@ IMG=$OUT/kestrel-web.img
 rm -f "$IMG"
 mkfs.ext4 -q -L kestrel -d "$STAGE" "$IMG" "${size}M"
 e2fsck -fn "$IMG" > /dev/null
-bytes=$(stat -c %s "$IMG")
-parts=$OUT/parts
-rm -rf "${parts:?}"
-mkdir -p "$parts"
-split -b $CHUNK -a 6 -d "$IMG" "$parts/p"
-i=0
-for p in "$parts"/p*; do
-    off=$((i * CHUNK))
-    zstd -q -19 -o "$SITE/v86/images/kestrel-web-$off-$((off + CHUNK)).img.zst" "$p"
-    i=$((i + 1))
-done
+bytes=$((size * 1048576))
+python3 "$ROOT/tools/web/mkparts.py" "$IMG" "$SITE/v86/images" $CHUNK
 cp "$VM/bzImage" "$SITE/v86/images/bzImage"
 
 # ---- the site ----------------------------------------------------------------
 cp -r "$CACHE/build" "$CACHE/bios" "$SITE/v86/"
 cp -r "$CACHE/app/." "$SITE/v86/"
+# Kestrel's part of the emulator's page: pointer, keyboard, signing key, look
+cp "$ROOT/tools/web/kestrel.js" "$ROOT/tools/web/host.js" "$ROOT/tools/web/kestrel.css" "$SITE/v86/"
+cp -r "$ROOT/tools/web/browser" "$SITE/v86/browser"
+python3 "$ROOT/tools/web/mkops.py" "$ROOT/sdk/gl/kgl_ops.h" > "$SITE/v86/kgl_ops.js"
+python3 "$ROOT/tools/web/mkpage.py" "$SITE/v86/index.html"
 mkdir -p "$SITE/v86/profiles"
 cat > "$SITE/v86/profiles/index.json" <<EOF
 { "schema": "v86-machine-catalogue/1", "image_base": "../images/", "profiles": ["kestrel.json"] }
@@ -107,11 +142,11 @@ cat > "$SITE/v86/profiles/kestrel.json" <<EOF
     "id": "kestrel",
     "name": "Kestrel OS",
     "os": { "family": "Linux", "distro": "kestrel", "version": "web", "arch": "x86_64", "ui": "graphical" },
-    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. The web version leaves out the web browser, the compilers and the sources; what you do here stays in this tab.",
+    "description": "Kestrel: every program a verified .kxe, a Windows 2000 look. With a C compiler (cc), the Kestrel IDE, a web browser and 3D programs. What you do here stays in this tab.",
     "homepage": "https://github.com/LeoEnglert/Kestrel",
     "icon": { "text": "K", "color": "#0a246a" },
     "machine": { "memory_mb": 1024, "vram_mb": 16, "acpi": true, "floppy_drives": false,
-                 "net_device_type": "none", "relay_url": "", "disable_audio": true },
+                 "net_device_type": "virtio", "relay_url": "fetch", "disable_audio": true },
     "media": {
         "hda": { "url": "kestrel-web.img.zst", "size": $bytes, "async": true, "fixed_chunk_size": $CHUNK, "use_parts": true },
         "bzimage": "bzImage"
@@ -121,4 +156,4 @@ cat > "$SITE/v86/profiles/kestrel.json" <<EOF
 EOF
 cp "$ROOT/tools/web/index.html" "$SITE/index.html"
 touch "$SITE/.nojekyll"
-echo "build-web: $SITE ($(du -sh "$SITE" | cut -f1); disk $((bytes / 1048576)) MiB in $i parts)"
+echo "build-web: $SITE ($(du -sh "$SITE" | cut -f1); disk $((bytes / 1048576)) MiB)"

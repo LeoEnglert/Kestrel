@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kestrel</title><link rel="stylesheet" href="page.css"></head>
+<body><div class="box">
+<h1>Kestrel Web Browser</h1>
+<form><input type="text" name="q" aria-label="Search"> <button name="b">Search</button> <button name="w">Wikipedia</button></form>
+<p>Type an address or any words in the address bar at the top.</p>
+<ul>
+<li><a href="#" data-go="https://en.wikipedia.org/wiki/Common_kestrel">Wikipedia: the common kestrel</a> &middot; <a href="#" data-go="https://de.wikipedia.org/wiki/Turmfalke">Wikipedia (Deutsch)</a></li>
+<li><a href="#" data-go="https://www.openstreetmap.org/export/embed.html?bbox=-10,35,30,60&amp;layer=mapnik">OpenStreetMap</a> &middot; <a href="#" data-go="https://archive.org/">Internet Archive</a></li>
+<li><a href="#" data-go="https://wiby.me/">Wiby</a>, a search for small, classic web sites</li>
+<li><a href="#" data-go="https://leoenglert.github.io/Kestrel/">Kestrel</a>, in Kestrel</li>
+</ul>
+<p class="small">In the web version your own browser shows the pages. Some sites refuse to be shown inside another page:
+the Outside button opens them in a tab of your browser.</p>
+</div>
+<script src="page.js"></script>
+<script>
+titled("Kestrel");
+document.forms[0].addEventListener("submit", e => {
+    e.preventDefault();
+    const q = encodeURIComponent(e.target.q.value.trim());
+    if (q) go(e.submitter && e.submitter.name === "w" ? "https://en.wikipedia.org/w/index.php?search=" + q : "https://www.bing.com/search?q=" + q);
+});
+</script></body></html>

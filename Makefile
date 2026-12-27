@@ -245,7 +245,7 @@ vm: kernel image
 
 # ---- Kestrel in the web browser (KST-239): build/web/site for GitHub Pages ----
 # make web; tools/web/serve.sh opens it here, tools/web/deploy.sh puts it on gh-pages
-web: kernel image
+web: kernel image web-cc
 	tools/web/build-web.sh
 
 # ---- live USB (KST-176): tools/usb/build-usb.sh; sudo tools/usb/write.sh writes it ----
