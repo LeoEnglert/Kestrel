@@ -75,7 +75,11 @@ KCC_NO_SDK=1 make -C "$B/wlsrc" -j"$(nproc)" libc CC="$K/tools/kcc/kcc" AR=ar NM
     { tail -20 "$B/libc.log"; exit 1; }
 # kestrel-cc's own runtime pieces (setjmp, ...): libkrt.a
 mkdir -p "$B/rt"
-for f in "$K"/tools/kcc/rt/*; do KCC_NO_SDK=1 "$K/tools/kcc/kcc" -O2 -c "$f" -o "$B/rt/$(basename "$f").o"; done
+# (rt/posix.c needs the SDK's headers; kcc.py links it into every program itself)
+for f in "$K"/tools/kcc/rt/*; do
+    case "$f" in */posix.c) continue ;; esac
+    KCC_NO_SDK=1 "$K/tools/kcc/kcc" -O2 -c "$f" -o "$B/rt/$(basename "$f").o"
+done
 ar rcs "$B/sysroot/lib/wasm32-wasip1-threads/libkrt.a" "$B"/rt/*.o
 # the compiler's runtime helpers (gcc calls __popcountdi2, __divti3, ...):
 # compiler-rt's portable builtins from the LLVM source, built by kcc (the
